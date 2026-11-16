@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Graph-based optimization with Plasmo.jl: key math and concepts}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\subsection*{OptiGraph}
+% tutorial chapters 1, 3
+An OptiGraph \(\mathcal G\) has optinodes \(n\in\mathcal N(\mathcal G)\), each a self-contained model with variables \(x_n\), and optiedges \(e\in\mathcal E(\mathcal G)\), each holding linking constraints over the node set \(\mathcal N(e)\). Edges are hyperedges: one constraint may touch many nodes.
+
+\[
+\begin{aligned}
+\min_{\{x_n\}}\quad & \sum_{n\in\mathcal N(\mathcal G)} f_n(x_n) \\
+\text{s.t.}\quad & x_n\in\mathcal X_n, && n\in\mathcal N(\mathcal G) \quad\text{(local constraints)}\\
+& g_e\big(\{x_n\}_{n\in\mathcal N(e)}\big)=0, && e\in\mathcal E(\mathcal G) \quad\text{(linking constraints)}
+\end{aligned}
+\]
+
+\[
+A=\begin{bmatrix} A_1 & & \\ & \ddots & \\ & & A_{|\mathcal N|} \\ B_1 & \cdots & B_{|\mathcal N|} \end{bmatrix}
+\qquad\text{(nodes = diagonal blocks, edges = border rows)}
+\]
+
+\subsection*{Hierarchical graphs}
+% tutorial chapters 6, 13
+Subgraphs nest. A graph holds its own nodes and edges plus subgraphs, and edges at a level may link nodes of different subgraphs. Aggregation collapses a subgraph into one optinode without changing the problem.
+
+\[
+\mathcal G=\big(\{\mathcal G_i\}_{i\in\mathcal I},\ \mathcal N(\mathcal G),\ \mathcal E(\mathcal G)\big),
+\qquad
+\mathcal N_{\text{all}}(\mathcal G)=\mathcal N(\mathcal G)\,\cup\,\bigcup_{i\in\mathcal I}\mathcal N_{\text{all}}(\mathcal G_i)
+\]
+
+\subsection*{Supply chain (network)}
+% tutorial chapters 4, 7
+Sites hold suppliers \(S\), consumers \(D\) and technologies \(T\); transport arcs \(L\) move product \(p\). Location and arc optinodes; the balance at each (site, product) is an optiedge. Integer \(y_t\) counts facilities (Ma \& Zavala 2022).
+
+\[
+\begin{aligned}
+\max\quad & \sum_{j\in D}\alpha^d_j d_j-\sum_{i\in S}\alpha^s_i s_i-\sum_{\ell\in L}\alpha^f_\ell f_\ell-\sum_{t\in T}\big(\alpha^\xi_t\xi_t+\alpha^y_t y_t\big)\\
+\text{s.t.}\quad & \sum_{i\in S_{n,p}} s_i+\sum_{\ell\in L^{\text{in}}_{n,p}} f_\ell-\sum_{j\in D_{n,p}} d_j-\sum_{\ell\in L^{\text{out}}_{n,p}} f_\ell\\
+& \qquad+\sum_{t\in T_n}\gamma_{t,p}\,\xi_t=0,\qquad (n,p)\in N\times P\\
+& 0\le s_i\le\bar s_i,\quad 0\le d_j\le\bar d_j,\quad 0\le f_\ell\le\bar f_\ell,\quad 0\le\xi_t\le\bar\xi_t\,y_t,\quad y_t\in\{0,\dots,\bar y_t\}
+\end{aligned}
+\]
+
+\subsection*{Gas network (space-time)}
+% tutorial chapters 5, 13, 14
+Each pipeline is a grid of optinodes over time \(t\) and space \(k\); the discretized mass and momentum equations are link constraints. Junctions and compressors couple pipelines within each period; the line-pack condition ties the last period to the first.
+
+\[
+\begin{aligned}
+&\frac{p_{t,k}-p_{t-1,k}}{\Delta t}+c_1\,\frac{f_{t,k+1}-f_{t,k}}{\Delta x}=0 &&\text{(mass)}\\
+&\frac{f_{t,k}-f_{t-1,k}}{\Delta t}=-c_2\,\frac{p_{t,k+1}-p_{t,k}}{\Delta x}-c_3\,\frac{f_{t,k}\,|f_{t,k}|}{p_{t,k}} &&\text{(momentum)}\\
+&m_t=\frac{A}{c^2}\sum_{k} p_{t,k}\,\Delta x,\qquad m_{N_t}\ge m_1 &&\text{(line-pack)}\\
+&p^{\text{out}}_t=\eta_t\,p^{\text{in}}_t,\qquad P_t=c_p T f_t\Big(\big(p^{\text{out}}_t/p^{\text{in}}_t\big)^{\frac{\gamma-1}{\gamma}}-1\Big) &&\text{(compressor)}
+\end{aligned}
+\]
+
+\subsection*{Partitioning and aggregation}
+% tutorial chapter 5
+A partition \(\pi\) assigns nodes to \(k\) parts. Edges whose nodes span several parts are cut; they become the coupling a decomposition must coordinate. Hypergraph partitioners minimize the weighted cut subject to balance.
+
+\[
+\operatorname{cut}(\pi)=\sum_{e\in\mathcal E:\ |\pi(\mathcal N(e))|>1} w_e,
+\qquad
+\max_{q}\sum_{n:\ \pi(n)=q} w_n\ \le\ (1+\epsilon)\,\frac1k\sum_{n} w_n
+\]
+
+\subsection*{Hierarchy and graph-based Benders}
+% tutorial chapters 6, 10
+Storage sizing: a planning layer (size \(s\)) above operations periods \(t\). With the planning subgraph as root, Benders approximates the operations cost \(Q(s)\), convex and piecewise linear, by cuts. A subgraph's stage is its distance from the root in the tree of subgraphs.
+
+\[
+\begin{aligned}
+\min\quad & \alpha\,s+\sum_{t=1}^{T}\big(\beta_t x^{\text{buy}}_t-\gamma_t y^{\text{sell}}_t\big)\\
+\text{s.t.}\quad & y^{\text{stored}}_{t+1}-y^{\text{stored}}_t=y^{\text{save}}_{t+1},\qquad y^{\text{save}}_t+y^{\text{sell}}_t-\zeta x^{\text{buy}}_t=0\\
+& 0\le y^{\text{stored}}_t\le s,\qquad y^{\text{stored}}_1=\bar y
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+\underline\varphi^{k}=\min_{s,\theta}\ & \alpha s+\theta \quad\text{s.t.}\quad \theta\ge Q(s^i)+\lambda_i\,(s-s^i),\ i=1,\dots,k,\qquad \theta\ge M\\
+\mathrm{LB}^k=\underline\varphi^{k},\quad & \mathrm{UB}^k=\min_{i\le k}\big(\alpha s^i+Q(s^i)\big),\qquad \text{stop when } \frac{\mathrm{UB}^k-\mathrm{LB}^k}{|\mathrm{LB}^k|}\le\varepsilon
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+&M\le\min_{s} Q(s)\ \text{is required; } M=0 \text{ is invalid when operations earn revenue } (Q<0)\\
+&\operatorname{stage}(\mathcal G_i)=1+\operatorname{dist}(\mathcal G_i,\mathcal G_r)
+\end{aligned}
+\]
+
+\subsection*{Bounds by sampling and coarsening}
+% tutorial chapters 6, 7
+For a maximization, dropping arcs restricts the problem (a lower bound and a feasible plan); merging nodes and arcs relaxes it (an upper bound). Coarsening sums the balances of each cluster \(c\), drops arcs inside clusters, and merges arcs between the same clusters.
+
+\[
+\begin{aligned}
+&\text{Sampling: } f_\ell=0\ \ \forall \ell\notin L_a\ \Rightarrow\ \mathcal F_a\subseteq\mathcal F\ \Rightarrow\ \varphi^*_a\le\varphi^*\\
+&\text{Coarsening: } \hat f_k=\sum_{\ell\in L^{\text{glo}}_k} f_\ell,\quad \bar{\hat f}_k=\sum_{\ell\in L^{\text{glo}}_k}\bar f_\ell,\quad \hat\alpha^f_k=\min_{\ell\in L^{\text{glo}}_k}\alpha^f_\ell\ \Rightarrow\ \hat\varphi^*\ge\varphi^*
+\end{aligned}
+\]
+
+\subsection*{Generic coarsening of a linear OptiGraph}
+% tutorial chapter 7
+Rows are summed by a 0/1 matrix \(Q\) and variables merged by a 0/1 matrix \(P\), with \(\hat x=Px\). If every summed row uses all members of a merged group with the same coefficient, the coarse problem is a relaxation: any feasible \(x\) maps to a feasible \(Px\) with at least the same objective. \texttt{coarsen} checks exactly these conditions.
+
+\[
+\begin{aligned}
+&\max\{c^\top x:\ Ax\le b,\ \ell\le x\le u\}
+\ \longrightarrow\
+\max\{\hat c^\top \hat x:\ \hat A\hat x\le Qb,\ P\ell\le\hat x\le Pu\}\\
+&\text{valid if}\quad QA=\hat A P,\qquad \hat c_g=\max_{j\in g} c_j\ \ (x_j\ge 0 \text{ when the } c_j \text{ differ})\\
+&\Rightarrow\ \hat c^\top P x\ \ge\ c^\top x\ \ \text{for all feasible } x,\qquad \hat\varphi^*\ge\varphi^*
+\end{aligned}
+\]
+
+\[
+\text{Convex rows (Jensen):}\quad \sum_{i=1}^{n} g(x_i)\le b\ \Rightarrow\ n\,g\!\Big(\tfrac{\hat x}{n}\Big)\le b,\qquad \hat x=\sum_i x_i
+\]
+
+\subsection*{Exponential decay of sensitivity}
+% tutorial chapter 11
+In graph-structured problems satisfying uniform regularity (second-order sufficiency, LICQ), the effect of a data change at node \(j\) on the solution at node \(i\) decays exponentially with their graph distance (Shin, Anitescu \& Zavala 2022). On the 20$\times$20 grid, the measured factor per hop is 0.52 for \(r=1\) and 0.24 for \(r=5\).
+
+\[
+\Big\|\frac{\partial x_i^*}{\partial d_j}\Big\|\ \le\ C\,\rho^{\operatorname{dist}(i,j)},\qquad \rho\in(0,1)
+\]
+
+\[
+\min\ \sum_{n}\frac{a_n}{2}g_n^2+\sum_{e}\frac{r}{2}f_e^2
+\quad\text{s.t.}\quad g_n+\sum_{e\in\text{in}(n)} f_e-\sum_{e\in\text{out}(n)} f_e=d_n
+\]
+
+\subsection*{Reach in linear programs}
+% tutorial chapter 11
+A linear program has no curvature, so the decay bound does not apply. At an optimal basis \(B\) the response to a right-hand-side change is \(B^{-1}e_i\,\delta\); on a network the basis is a forest, and the change travels undamped along the basis path from node \(i\) to the marginal unit that sets its price (a supplier, a market or spare capacity), not to the nearest slack. In the national plastics LP the median reach is 11 county hops.
+
+\[
+\Delta x_B=B^{-1}e_i\,\delta,\qquad \operatorname{supp}\big(B^{-1}e_i\big)=\text{basis path from } i \text{ to its price-setter}
+\]
+
+\subsection*{Overlapping Schwarz}
+% tutorial chapter 11
+Each subdomain \(V_q\) is expanded by \(\omega\) hops, solved with boundary values fixed at the previous iterate, and only its core is kept. Errors at the expanded boundary decay across the overlap, so the contraction factor shrinks exponentially with \(\omega\).
+
+\[
+\begin{aligned}
+&V_q^{\omega}=\{n:\ \operatorname{dist}(n,V_q)\le\omega\}\\
+&x^{(\ell+1)}_{V_q}=\Big[\arg\min_{x_{V_q^{\omega}}}\ \text{problem on } V_q^{\omega}\ \big|\ x_{\partial V_q^{\omega}}=x^{(\ell)}_{\partial V_q^{\omega}}\Big]_{V_q}\\
+&\|x^{(\ell+1)}-x^*\|\le\alpha(\omega)\,\|x^{(\ell)}-x^*\|,\qquad \alpha(\omega)=\mathcal O(\rho^{\omega})
+\end{aligned}
+\]
+
+\subsection*{KKT system and Schur complement}
+% tutorial chapter 9
+Newton and interior-point steps solve the KKT system. Ordered by subgraphs, it is block-bordered: blocks \(K_k\) factorize independently, and only the border (linking constraints) couples them through the Schur complement \(S_0\).
+
+\[
+\begin{bmatrix} H & A^\top\\ A & 0\end{bmatrix}\begin{bmatrix}\Delta x\\ \Delta\lambda\end{bmatrix}=-\begin{bmatrix}\nabla_x\mathcal L\\ c(x)\end{bmatrix}
+\qquad\longrightarrow\qquad
+\begin{bmatrix} K_1 & & & E_1\\ & \ddots & & \vdots\\ & & K_b & E_b\\ E_1^\top & \cdots & E_b^\top & K_0\end{bmatrix}
+\]
+
+\[
+\begin{aligned}
+S_0&=K_0-\sum_{k=1}^{b}E_k^\top K_k^{-1}E_k,\qquad
+z_0=S_0^{-1}\Big(r_0-\sum_{k}E_k^\top K_k^{-1}r_k\Big),\qquad
+z_k=K_k^{-1}\big(r_k-E_k z_0\big)
+\end{aligned}
+\]
+
+\subsection*{Why a right-hand-side perturbation diffuses}
+% tutorial chapter 9
+Eliminating the primal variables leaves the reduced matrix \(S=AH^{-1}A^\top\); on the grid it is a diagonal plus a graph Laplacian. A degree-\(d\) polynomial in \(S\) only couples nodes at most \(d\) hops apart, and how well such polynomials approximate \(S^{-1}\) is set by the condition number \(\kappa\). Hence entries of \(S^{-1}\) decay geometrically with distance (Demko, Moss \& Smith 1984), and Krylov iterates spread one hop per iteration.
+
+\[
+S=AH^{-1}A^\top=\operatorname{diag}\!\Big(\frac1{a}\Big)+\frac1r\,L_{\text{grid}},\qquad \sigma(S)\subset[\lambda_{\min},\lambda_{\max}],\qquad \kappa=\frac{\lambda_{\max}}{\lambda_{\min}}
+\]
+
+\[
+\big|(S^{-1})_{ij}\big|\ \le\ C\,q^{\operatorname{dist}(i,j)},\qquad
+q=\frac{\sqrt\kappa-1}{\sqrt\kappa+1},\qquad
+C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}\Big\}
+\]
+
+\[
+x_k=p_{k-1}(S)\,b\ \Rightarrow\ \operatorname{supp}(x_k)\subseteq\{i:\operatorname{dist}(i,\operatorname{supp} b)\le k-1\},\qquad
+\|x_k-x^*\|_S\le 2\,q^{k}\,\|x_0-x^*\|_S
+\]
+
+\subsection*{Distributed memory (RemoteOptiGraph)}
+% tutorial chapter 10
+Subgraphs live on workers \(w\); constraints across workers are InterWorkerEdges on the graph that holds them. Fewer inter-worker edges mean less communication: replacing one link per period with one capacity copy per block keeps the model exact.
+
+\[
+\mathcal G=\big(\{\mathcal G_w\}_{w\in W},\ \emptyset,\ \mathcal E_{\text{IW}}\big),
+\qquad
+\underbrace{y^{\text{stored}}_t\le s,\ t=1..T}_{T\ \text{inter-worker links}}
+\ \longrightarrow\
+\underbrace{\text{cap}_k=s}_{1\ \text{link per block}},\ \ y^{\text{stored}}_t\le\text{cap}_k\ \ (t\in\text{block }k)
+\]
+
+\subsection*{What aggregation guarantees}
+% tutorial chapters 12
+Summing rows with \(Q\ge 0\) relaxes the primal and restricts the dual to \(y=Q^\top w\). On a graph, aggregating regions forces one price per region; refining the partition loosens that restriction, so the bounds are monotone. The gap equals the complementarity violation of the fine optimum and the lifted prices, mostly shipping inside regions.
+
+\[
+z^\star\le z_{\pi'}\le z_\pi=\min_y\big\{b^\top y: A^\top y\ge c,\ y\ge 0,\ y_u=y_v \text{ if } \pi(u)=\pi(v)\big\}\quad(\pi' \text{ refines } \pi)
+\]
+
+\[
+z_\pi-z^\star=(A^\top\hat y-c)^\top x^\star+\hat y^\top(b-Ax^\star)\ \ge\ 0,\qquad \hat y=Q^\top w^\star
+\]
+
+\end{document}

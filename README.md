@@ -7,6 +7,10 @@ Interactive collaboration network and world map of coauthors of the Scalable Sys
 - `map/index.html`: the world map of coauthoring institutions ("Locations" tab)
 - `statsbook/`: the knowledge graph of the textbook *Statistics for Chemical Engineers* ("StatsBook" tab). Static pages
   built in the private StatsBook project and copied here with `KnowledgeGraph/publish.py`; edit them there, not here.
+- `tutorials/`: interactive tutorials ("Tutorials" tab). `tutorials/index.html` comes from the lab website project like
+  the other tabs; each tutorial is a static site in its own folder. `tutorials/plasmo-optigraph/` is *Graph-Based
+  Optimization*, built in the Plasmo project (`tutorial/build.py`, then `tutorial/export_static.py`) and copied here;
+  edit it there, not here.
 - `embed/network/` and `embed/map/`: each figure alone, for embedding in another site. In Google Sites,
   use **Insert → Embed → Embed code**:
 
