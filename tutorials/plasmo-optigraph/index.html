@@ -4,103 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An interactive tutorial on graph-based modeling and optimization with Plasmo.jl: abstraction, modeling, algorithms, theory and applications.">
-
-<style>
-#lz-svg { display: block; width: 100%; height: auto; background: var(--surface); border-radius: 6px; }
-#lz-svg .nd { cursor: pointer; }
-#lz-svg .nd:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
-#pz-map { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: var(--surface); border-radius: 6px; }
-.lz-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
-.lz-ramp { display: inline-block; width: 140px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 6px; }
-:root { --z1: #2a78d6; --z2: #eb6834; --z3: #1baf7a; --z4: #eda100; --z5: #e87ba4; --z6: #008300; --zx: #b9b8b4;
-        --pr-lo: #dbe9f6; --pr-hi: #0b4a80; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --z1: #3987e5; --z2: #d95926; --z3: #199e70; --z4: #c98500; --z5: #d55181; --z6: #008300; --zx: #5a5955; --pr-lo: #23384a; --pr-hi: #8fcaf2; } }
-:root[data-theme="dark"] { --z1: #3987e5; --z2: #d95926; --z3: #199e70; --z4: #c98500; --z5: #d55181; --z6: #008300; --zx: #5a5955; --pr-lo: #23384a; --pr-hi: #8fcaf2; }
-
-/* ===== Wisconsin scheme (CBE twin kit / ChemE Applications), applied last ===== */
-:root {
-  --bg: #f7f7f7; --surface: #ffffff; --ink: #282728; --muted: #5f6064; --rule: #dadfe1; --edge: #c3c9cd;
-  --accent: #c5050c; --accent-deep: #9b0000; --accent-ink: #ffffff; --tint: #fbeaea; --signal: #2457a6; --chip: #eef0f1;
-  --code-bg: #eef0f1; --code-kw: #9b0000; --code-mac: #2457a6; --code-com: #6b6c70;
-  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141314; --surface: #1f1e1f; --ink: #ecebec; --muted: #a9a8ad; --rule: #3a383a; --edge: #4a484b;
-    --accent: #ff5a5f; --accent-deep: #c5050c; --accent-ink: #1a0a0b; --tint: #3a1a1c; --signal: #77a9ee; --chip: #2a292a;
-    --code-bg: #2a292a; --code-kw: #ff8a8e; --code-mac: #77a9ee; --code-com: #9b9a9f;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #141314; --surface: #1f1e1f; --ink: #ecebec; --muted: #a9a8ad; --rule: #3a383a; --edge: #4a484b;
-  --accent: #ff5a5f; --accent-deep: #c5050c; --accent-ink: #1a0a0b; --tint: #3a1a1c; --signal: #77a9ee; --chip: #2a292a;
-  --code-bg: #2a292a; --code-kw: #ff8a8e; --code-mac: #77a9ee; --code-com: #9b9a9f;
-  color-scheme: dark;
-}
-body { font-size: 15.5px; line-height: 1.55; }
-a { color: var(--signal); }
-h1, h2, h3 { font-family: var(--font-display); font-stretch: normal; letter-spacing: .005em; }
-h1 { font-weight: 700; }
-.chapter h2.ch-title { font-weight: 700; font-size: clamp(2rem, 4.2vw, 2.8rem); line-height: 1.04; }
-h2 { font-weight: 700; } h3 { font-weight: 700; font-size: 1.15rem; }
-.ch-eyebrow, .eyebrow { font: 700 12.5px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.sub-title, .ctl-label, .toc .lvl, .stat .l, .diff th, .km-ch, .pager a span {
-  font-family: var(--font-display); letter-spacing: .08em; }
-.sub-title, .ctl-label, .toc .lvl { font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--muted); }
-.toc .lvl { color: var(--accent); }
-
-/* header band, as on the ChemE Applications hub */
-.uw-band { background: var(--surface); border-bottom: 3px solid var(--accent);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
-.uw-band .uw-wrap { max-width: 1240px; margin: 0 auto; padding-block: 14px; display: grid; gap: 4px; }
-.uw-band .uw-title { font: 700 clamp(26px, 3.4vw, 38px)/1.04 var(--font-display); color: var(--accent); text-wrap: balance; }
-.uw-band .uw-sub { margin: 0; color: var(--ink); max-width: 90ch; font-size: 15px; }
-.uw-band .uw-sub strong { color: var(--accent); }
-
-/* sidebar */
-.toc .brand { font: 700 1.1rem/1.15 var(--font-display); }
-.toc .brand span:first-of-type { font-family: var(--font-display); font-weight: 600; letter-spacing: .1em; }
-.toc a { font-family: var(--font-body); }
-.toc a:hover { background: var(--chip); }
-.toc a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
-.toc a[aria-current="page"] .n, .toc a[aria-current="page"].seen .n::after { color: var(--accent-ink); }
-.toc a.seen .n::after { color: var(--accent); }
-
-/* segmented controls and buttons, as in the twin kit */
-.seg { display: inline-flex; background: var(--chip); border: 0; border-radius: 8px; padding: 3px; gap: 2px; flex-wrap: wrap; overflow: visible; }
-.seg button { font: 600 12.5px var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
-  background: transparent; border: 0; border-radius: 6px; padding: 6px 10px; }
-.seg button + button { border-left: 0; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
-.btn { font: 600 12.5px var(--font-display); letter-spacing: .05em; text-transform: uppercase; border-radius: 7px; background: var(--bg); }
-.btn:hover { border-color: var(--accent); }
-#bd-next, #km-all, #pg-add-node, #pg-add-link { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-#bd-next:hover, #km-all:hover, #pg-add-node:hover, #pg-add-link:hover { background: var(--accent-deep); color: #fff; }
-input[type=range] { accent-color: var(--accent); }
-.seg button:focus-visible, .btn:focus-visible, input[type=range]:focus-visible, a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-
-/* panels and cards: white plate with a thin red top rule */
-.panel, .km, .path .lv, .part { border-top: 3px solid var(--accent); border-radius: 10px; }
-.keyidea, .progress-box { border-left: 3px solid var(--accent); }
-.keyidea b.lbl { color: var(--accent); font-family: var(--font-display); font-weight: 700; letter-spacing: .1em; }
-.verdict { border-left-color: var(--accent); }
-.path .lv .ch-eyebrow { color: var(--accent); }
-
-/* numbers in the data face, like the twins' KPIs */
-.stat .v { font: 500 1.4rem/1.15 var(--font-mono); font-stretch: normal; letter-spacing: 0; }
-.stat .l { font-family: var(--font-body); letter-spacing: 0; }
-.kval, .facts, .axis-note, pre.code, code { font-family: var(--font-mono); }
-
-/* quiz and pager */
-.q .opts button { font-family: var(--font-body); }
-.q .opts button:hover { border-color: var(--accent); }
-.pager a:hover { border-color: var(--accent); }
-.pager a span { font-weight: 700; color: var(--accent); }
-</style>
 <title>Graph-Based Optimization</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -459,6 +362,101 @@ dl.gloss dd { margin: 0; color: var(--muted); }
 
 .path.parts5 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .toc .lvl { white-space: nowrap; }
+
+#lz-svg { display: block; width: 100%; height: auto; background: var(--surface); border-radius: 6px; }
+#lz-svg .nd { cursor: pointer; }
+#lz-svg .nd:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+#pz-map { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: var(--surface); border-radius: 6px; }
+.lz-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.lz-ramp { display: inline-block; width: 140px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 6px; }
+:root { --z1: #2a78d6; --z2: #eb6834; --z3: #1baf7a; --z4: #eda100; --z5: #e87ba4; --z6: #008300; --zx: #b9b8b4;
+        --pr-lo: #dbe9f6; --pr-hi: #0b4a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --z1: #3987e5; --z2: #d95926; --z3: #199e70; --z4: #c98500; --z5: #d55181; --z6: #008300; --zx: #5a5955; --pr-lo: #23384a; --pr-hi: #8fcaf2; } }
+:root[data-theme="dark"] { --z1: #3987e5; --z2: #d95926; --z3: #199e70; --z4: #c98500; --z5: #d55181; --z6: #008300; --zx: #5a5955; --pr-lo: #23384a; --pr-hi: #8fcaf2; }
+
+/* ===== Wisconsin scheme (CBE twin kit / ChemE Applications), applied last ===== */
+:root {
+  --bg: #f7f7f7; --surface: #ffffff; --ink: #282728; --muted: #5f6064; --rule: #dadfe1; --edge: #c3c9cd;
+  --accent: #c5050c; --accent-deep: #9b0000; --accent-ink: #ffffff; --tint: #fbeaea; --signal: #2457a6; --chip: #eef0f1;
+  --code-bg: #eef0f1; --code-kw: #9b0000; --code-mac: #2457a6; --code-com: #6b6c70;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141314; --surface: #1f1e1f; --ink: #ecebec; --muted: #a9a8ad; --rule: #3a383a; --edge: #4a484b;
+    --accent: #ff5a5f; --accent-deep: #c5050c; --accent-ink: #1a0a0b; --tint: #3a1a1c; --signal: #77a9ee; --chip: #2a292a;
+    --code-bg: #2a292a; --code-kw: #ff8a8e; --code-mac: #77a9ee; --code-com: #9b9a9f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141314; --surface: #1f1e1f; --ink: #ecebec; --muted: #a9a8ad; --rule: #3a383a; --edge: #4a484b;
+  --accent: #ff5a5f; --accent-deep: #c5050c; --accent-ink: #1a0a0b; --tint: #3a1a1c; --signal: #77a9ee; --chip: #2a292a;
+  --code-bg: #2a292a; --code-kw: #ff8a8e; --code-mac: #77a9ee; --code-com: #9b9a9f;
+  color-scheme: dark;
+}
+body { font-size: 15.5px; line-height: 1.55; }
+a { color: var(--signal); }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: normal; letter-spacing: .005em; }
+h1 { font-weight: 700; }
+.chapter h2.ch-title { font-weight: 700; font-size: clamp(2rem, 4.2vw, 2.8rem); line-height: 1.04; }
+h2 { font-weight: 700; } h3 { font-weight: 700; font-size: 1.15rem; }
+.ch-eyebrow, .eyebrow { font: 700 12.5px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.sub-title, .ctl-label, .toc .lvl, .stat .l, .diff th, .km-ch, .pager a span {
+  font-family: var(--font-display); letter-spacing: .08em; }
+.sub-title, .ctl-label, .toc .lvl { font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.toc .lvl { color: var(--accent); }
+
+/* header band, as on the ChemE Applications hub */
+.uw-band { background: var(--surface); border-bottom: 3px solid var(--accent);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+.uw-band .uw-wrap { max-width: 1240px; margin: 0 auto; padding-block: 14px; display: grid; gap: 4px; }
+.uw-band .uw-title { font: 700 clamp(26px, 3.4vw, 38px)/1.04 var(--font-display); color: var(--accent); text-wrap: balance; }
+.uw-band .uw-sub { margin: 0; color: var(--ink); max-width: 90ch; font-size: 15px; }
+.uw-band .uw-sub strong { color: var(--accent); }
+
+/* sidebar */
+.toc .brand { font: 700 1.1rem/1.15 var(--font-display); }
+.toc .brand span:first-of-type { font-family: var(--font-display); font-weight: 600; letter-spacing: .1em; }
+.toc a { font-family: var(--font-body); }
+.toc a:hover { background: var(--chip); }
+.toc a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.toc a[aria-current="page"] .n, .toc a[aria-current="page"].seen .n::after { color: var(--accent-ink); }
+.toc a.seen .n::after { color: var(--accent); }
+
+/* segmented controls and buttons, as in the twin kit */
+.seg { display: inline-flex; background: var(--chip); border: 0; border-radius: 8px; padding: 3px; gap: 2px; flex-wrap: wrap; overflow: visible; }
+.seg button { font: 600 12.5px var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+  background: transparent; border: 0; border-radius: 6px; padding: 6px 10px; }
+.seg button + button { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+.btn { font: 600 12.5px var(--font-display); letter-spacing: .05em; text-transform: uppercase; border-radius: 7px; background: var(--bg); }
+.btn:hover { border-color: var(--accent); }
+#bd-next, #km-all, #pg-add-node, #pg-add-link { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+#bd-next:hover, #km-all:hover, #pg-add-node:hover, #pg-add-link:hover { background: var(--accent-deep); color: #fff; }
+input[type=range] { accent-color: var(--accent); }
+.seg button:focus-visible, .btn:focus-visible, input[type=range]:focus-visible, a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* panels and cards: white plate with a thin red top rule */
+.panel, .km, .path .lv, .part { border-top: 3px solid var(--accent); border-radius: 10px; }
+.keyidea, .progress-box { border-left: 3px solid var(--accent); }
+.keyidea b.lbl { color: var(--accent); font-family: var(--font-display); font-weight: 700; letter-spacing: .1em; }
+.verdict { border-left-color: var(--accent); }
+.path .lv .ch-eyebrow { color: var(--accent); }
+
+/* numbers in the data face, like the twins' KPIs */
+.stat .v { font: 500 1.4rem/1.15 var(--font-mono); font-stretch: normal; letter-spacing: 0; }
+.stat .l { font-family: var(--font-body); letter-spacing: 0; }
+.kval, .facts, .axis-note, pre.code, code { font-family: var(--font-mono); }
+
+/* quiz and pager */
+.q .opts button { font-family: var(--font-body); }
+.q .opts button:hover { border-color: var(--accent); }
+.pager a:hover { border-color: var(--accent); }
+.pager a span { font-weight: 700; color: var(--accent); }
 </style>
 
 <header class="uw-band"><div class="uw-wrap">
