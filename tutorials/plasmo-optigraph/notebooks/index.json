@@ -1,0 +1,14 @@
+{
+ "network": "06-network.ipynb",
+ "bipartite": "04-bipartite.ipynb",
+ "locality": "07-locality.ipynb",
+ "hierarchy": "10-hierarchy.ipynb",
+ "bounds": "11-bounds.ipynb",
+ "schwarz": "12-schwarz.ipynb",
+ "linalg": "13-linalg.ipynb",
+ "distributed": "14-distributed.ipynb",
+ "datacenters": "18-datacenters.ipynb",
+ "campus": "19-campus.ipynb",
+ "plastic": "20-plastic.ipynb",
+ "plastic-solve": "21-plastic-solve.ipynb"
+}
