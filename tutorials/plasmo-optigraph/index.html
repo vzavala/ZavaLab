@@ -885,6 +885,19 @@ agg, refmap = aggregate_to_depth(g, 1)   # P1, P2 become nodes of A</code></pre>
 <section class="chapter" id="network" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 6 · Modeling</div><h2 class="ch-title">A network: supply chain</h2><p class="ch-sub">A network: the supply chain</p></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#jump">5 · From JuMP to Plasmo</a> <a href="#structures">2 · Structures as graphs</a><span class="cl-k">Used in</span> <a href="#locality">7 · Parametric Sensitivity</a> <a href="#aggtheory">8 · Graph aggregation and bounds</a> <a href="#bounds">11 · Bounds by coarsening</a> <a href="#plastic">20 · National plastics: resolutions</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/06-network.ipynb" target="_blank" rel="noopener">06-network.ipynb</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: supply chain welfare problem (Plasmo.jl supply chain tutorial; Ma &amp; Zavala 2022)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>sites \(n\in\mathcal N\); products \(p\in\mathcal P=\{p_1,p_2,p_3\}\)</li><li>suppliers \(i\in\mathcal S_n\), consumers \(j\in\mathcal D_n\), technologies \(t\in\mathcal T_n\) at site \(n\); \(\mathcal S_{n,p},\ \mathcal D_{n,p}\): those trading product \(p\)</li><li>transport arcs \(a\in\mathcal A\), each moving one product \(p(a)\) from \(n\) to \(n'\)</li><li>\(\mathcal A^{\text{in}}_{n,p},\ \mathcal A^{\text{out}}_{n,p}\): arcs of product \(p\) entering and leaving \(n\)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(\alpha_i\): supply cost; \(\beta_j\): consumer bid price</li><li>\(\gamma_{t,p}\): yield of \(p\) per unit of \(t\) (\(&lt;0\) consumed, \(&gt;0\) made)</li><li>\(c_t,\ k_t\): operating cost and cost per facility</li><li>\(\bar\xi_t\): capacity per facility; \(\bar y_t\): facility limit</li><li>\(\bar s_i,\ \bar d_j,\ \bar f_a\): capacities; \(\tau_a\): transport cost</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(s_i\ge0\): supply bought</li><li>\(d_j\ge0\): demand served</li><li>\(\xi_t\ge0\): technology throughput</li><li>\(y_t\in\mathbb Z_{\ge0}\): number of facilities</li><li>\(f_a\ge0\): flow on arc \(a\)</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\max\ & \sum_{n\in\mathcal N}\Big(\sum_{j\in\mathcal D_n}\beta_j d_j-\sum_{i\in\mathcal S_n}\alpha_i s_i-\sum_{t\in\mathcal T_n}(c_t\xi_t+k_t y_t)\Big)-\sum_{a\in\mathcal A}\tau_a f_a\\
+\text{s.t. }& \sum_{i\in\mathcal S_{n,p}} s_i-\sum_{j\in\mathcal D_{n,p}} d_j+\sum_{t\in\mathcal T_n}\gamma_{t,p}\,\xi_t+\sum_{a\in\mathcal A^{\text{in}}_{n,p}} f_a-\sum_{a\in\mathcal A^{\text{out}}_{n,p}} f_a=0 \quad \forall n,p &&\text{(balance)}\\
+& \xi_t\le\bar\xi_t\,y_t,\quad 0\le y_t\le\bar y_t,\quad 0\le s_i\le\bar s_i,\quad 0\le d_j\le\bar d_j &&\text{(site)}\\
+& 0\le f_a\le\bar f_a &&\text{(arc)}
+\end{aligned}\]</div><p class="muted">A mixed-integer linear program. Everything at a site lives on that site's optinode, each arc's flow lives on its own optinode, and the only coupling is the product balance, one linking constraint (optiedge) per site and product.</p>
+</div>
+
 <div class="prose">
   <p>Following the Plasmo.jl supply chain tutorial and Ma &amp; Zavala: suppliers sell raw material p1, technologies convert it into intermediate p2 and final product p3, consumers buy p2 and p3, and arcs move products between nearby sites. The goal is maximum welfare: consumer payments minus supply, processing, facility and transport costs.</p>
   <p>The instance has 150 sites on a 1000 × 1000 km region. Sites closer than 220 km are linked for all three products in both directions.</p>
@@ -6455,7 +6468,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
 <script>
 (() => {
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
-  ["components", "spacetime", "quadrotor", "datacenters", "plastic", "plastic-solve"].forEach(id => {
+  ["network", "components", "spacetime", "quadrotor", "datacenters", "plastic", "plastic-solve"].forEach(id => {
     const prev = hooks[id];
     hooks[id] = () => { if (prev) prev(); if (window.typesetChapter) window.typesetChapter(id); };
     const el = document.getElementById(id);
@@ -6468,15 +6481,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
 (() => {
   "use strict";
   const chapters = [...document.querySelectorAll("section.chapter")].filter(c => !["intro", "math", "cheatsheet", "papers"].includes(c.id));
-  // an "Ask a question" row above each chapter's pager; hidden until comments are available
-  chapters.forEach(ch => {
-    const pager = ch.querySelector(":scope > .pager");
-    if (!pager) return;
-    const row = document.createElement("div");
-    row.className = "ask"; row.hidden = true;
-    row.innerHTML = `<button type="button" class="btn">Ask a question about this chapter</button><span class="hint">Questions appear as comments on this page, where the author and other readers can reply.</span>`;
-    ch.insertBefore(row, pager);
-  });
+  // (the "Ask a question" row was removed)
   const statsEls = {};
   document.querySelectorAll(".q").forEach(q => {
     const p = document.createElement("p"); p.className = "stat-line"; p.hidden = true; q.appendChild(p); statsEls[q.dataset.qid] = p;
