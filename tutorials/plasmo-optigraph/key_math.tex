@@ -7,7 +7,7 @@
 \begin{document}
 \maketitle
 \subsection*{OptiGraph}
-% tutorial chapters 1, 3
+% tutorial chapters 1, 4
 An OptiGraph \(\mathcal G\) has optinodes \(n\in\mathcal N(\mathcal G)\), each a self-contained model with variables \(x_n\), and optiedges \(e\in\mathcal E(\mathcal G)\), each holding linking constraints over the node set \(\mathcal N(e)\). Edges are hyperedges: one constraint may touch many nodes.
 
 \[
@@ -23,8 +23,16 @@ A=\begin{bmatrix} A_1 & & \\ & \ddots & \\ & & A_{|\mathcal N|} \\ B_1 & \cdots 
 \qquad\text{(nodes = diagonal blocks, edges = border rows)}
 \]
 
+\subsection*{Bipartite graphs and OptiGraphs}
+% tutorial chapters 3
+The variable–constraint bipartite graph \(B=(V\cup C,\,E)\) has an edge \((j,i)\) whenever \(A_{ij}\ne 0\): the sparsity pattern of \(A\). Given a partition \(\pi\) of the variables, contracting each block with the constraints that involve only that block gives the OptiGraph; constraints touching several blocks become (hyper)edges.
+
+\[
+E=\{(j,i): A_{ij}\neq 0\},\qquad \mathcal N=\{\pi_1,\dots,\pi_K\},\qquad \mathcal E=\{\,i\in C:\ |\{k: \operatorname{vars}(i)\cap\pi_k\neq\emptyset\}|\ge 2\,\}
+\]
+
 \subsection*{Hierarchical graphs}
-% tutorial chapters 6, 13
+% tutorial chapters 7, 14
 Subgraphs nest. A graph holds its own nodes and edges plus subgraphs, and edges at a level may link nodes of different subgraphs. Aggregation collapses a subgraph into one optinode without changing the problem.
 
 \[
@@ -34,7 +42,7 @@ Subgraphs nest. A graph holds its own nodes and edges plus subgraphs, and edges 
 \]
 
 \subsection*{Supply chain (network)}
-% tutorial chapters 4, 7
+% tutorial chapters 5, 8
 Sites hold suppliers \(S\), consumers \(D\) and technologies \(T\); transport arcs \(L\) move product \(p\). Location and arc optinodes; the balance at each (site, product) is an optiedge. Integer \(y_t\) counts facilities (Ma \& Zavala 2022).
 
 \[
@@ -47,7 +55,7 @@ Sites hold suppliers \(S\), consumers \(D\) and technologies \(T\); transport ar
 \]
 
 \subsection*{Gas network (space-time)}
-% tutorial chapters 5, 13, 14
+% tutorial chapters 6, 14, 15
 Each pipeline is a grid of optinodes over time \(t\) and space \(k\); the discretized mass and momentum equations are link constraints. Junctions and compressors couple pipelines within each period; the line-pack condition ties the last period to the first.
 
 \[
@@ -60,7 +68,7 @@ Each pipeline is a grid of optinodes over time \(t\) and space \(k\); the discre
 \]
 
 \subsection*{Partitioning and aggregation}
-% tutorial chapter 5
+% tutorial chapter 6
 A partition \(\pi\) assigns nodes to \(k\) parts. Edges whose nodes span several parts are cut; they become the coupling a decomposition must coordinate. Hypergraph partitioners minimize the weighted cut subject to balance.
 
 \[
@@ -70,7 +78,7 @@ A partition \(\pi\) assigns nodes to \(k\) parts. Edges whose nodes span several
 \]
 
 \subsection*{Hierarchy and graph-based Benders}
-% tutorial chapters 6, 10
+% tutorial chapters 7, 11
 Storage sizing: a planning layer (size \(s\)) above operations periods \(t\). With the planning subgraph as root, Benders approximates the operations cost \(Q(s)\), convex and piecewise linear, by cuts. A subgraph's stage is its distance from the root in the tree of subgraphs.
 
 \[
@@ -96,7 +104,7 @@ Storage sizing: a planning layer (size \(s\)) above operations periods \(t\). Wi
 \]
 
 \subsection*{Bounds by sampling and coarsening}
-% tutorial chapters 6, 7
+% tutorial chapters 7, 8
 For a maximization, dropping arcs restricts the problem (a lower bound and a feasible plan); merging nodes and arcs relaxes it (an upper bound). Coarsening sums the balances of each cluster \(c\), drops arcs inside clusters, and merges arcs between the same clusters.
 
 \[
@@ -107,7 +115,7 @@ For a maximization, dropping arcs restricts the problem (a lower bound and a fea
 \]
 
 \subsection*{Generic coarsening of a linear OptiGraph}
-% tutorial chapter 7
+% tutorial chapter 8
 Rows are summed by a 0/1 matrix \(Q\) and variables merged by a 0/1 matrix \(P\), with \(\hat x=Px\). If every summed row uses all members of a merged group with the same coefficient, the coarse problem is a relaxation: any feasible \(x\) maps to a feasible \(Px\) with at least the same objective. \texttt{coarsen} checks exactly these conditions.
 
 \[
@@ -125,7 +133,7 @@ Rows are summed by a 0/1 matrix \(Q\) and variables merged by a 0/1 matrix \(P\)
 \]
 
 \subsection*{Exponential decay of sensitivity}
-% tutorial chapter 11
+% tutorial chapter 12
 In graph-structured problems satisfying uniform regularity (second-order sufficiency, LICQ), the effect of a data change at node \(j\) on the solution at node \(i\) decays exponentially with their graph distance (Shin, Anitescu \& Zavala 2022). On the 20$\times$20 grid, the measured factor per hop is 0.52 for \(r=1\) and 0.24 for \(r=5\).
 
 \[
@@ -138,7 +146,7 @@ In graph-structured problems satisfying uniform regularity (second-order suffici
 \]
 
 \subsection*{Reach in linear programs}
-% tutorial chapter 11
+% tutorial chapter 12
 A linear program has no curvature, so the decay bound does not apply. At an optimal basis \(B\) the response to a right-hand-side change is \(B^{-1}e_i\,\delta\); on a network the basis is a forest, and the change travels undamped along the basis path from node \(i\) to the marginal unit that sets its price (a supplier, a market or spare capacity), not to the nearest slack. In the national plastics LP the median reach is 11 county hops.
 
 \[
@@ -146,7 +154,7 @@ A linear program has no curvature, so the decay bound does not apply. At an opti
 \]
 
 \subsection*{Overlapping Schwarz}
-% tutorial chapter 11
+% tutorial chapter 12
 Each subdomain \(V_q\) is expanded by \(\omega\) hops, solved with boundary values fixed at the previous iterate, and only its core is kept. Errors at the expanded boundary decay across the overlap, so the contraction factor shrinks exponentially with \(\omega\).
 
 \[
@@ -158,7 +166,7 @@ Each subdomain \(V_q\) is expanded by \(\omega\) hops, solved with boundary valu
 \]
 
 \subsection*{KKT system and Schur complement}
-% tutorial chapter 9
+% tutorial chapter 10
 Newton and interior-point steps solve the KKT system. Ordered by subgraphs, it is block-bordered: blocks \(K_k\) factorize independently, and only the border (linking constraints) couples them through the Schur complement \(S_0\).
 
 \[
@@ -176,7 +184,7 @@ z_k=K_k^{-1}\big(r_k-E_k z_0\big)
 \]
 
 \subsection*{Why a right-hand-side perturbation diffuses}
-% tutorial chapter 9
+% tutorial chapter 10
 Eliminating the primal variables leaves the reduced matrix \(S=AH^{-1}A^\top\); on the grid it is a diagonal plus a graph Laplacian. A degree-\(d\) polynomial in \(S\) only couples nodes at most \(d\) hops apart, and how well such polynomials approximate \(S^{-1}\) is set by the condition number \(\kappa\). Hence entries of \(S^{-1}\) decay geometrically with distance (Demko, Moss \& Smith 1984), and Krylov iterates spread one hop per iteration.
 
 \[
@@ -195,7 +203,7 @@ x_k=p_{k-1}(S)\,b\ \Rightarrow\ \operatorname{supp}(x_k)\subseteq\{i:\operatorna
 \]
 
 \subsection*{Distributed memory (RemoteOptiGraph)}
-% tutorial chapter 10
+% tutorial chapter 11
 Subgraphs live on workers \(w\); constraints across workers are InterWorkerEdges on the graph that holds them. Fewer inter-worker edges mean less communication: replacing one link per period with one capacity copy per block keeps the model exact.
 
 \[
@@ -207,7 +215,7 @@ Subgraphs live on workers \(w\); constraints across workers are InterWorkerEdges
 \]
 
 \subsection*{What aggregation guarantees}
-% tutorial chapters 12
+% tutorial chapters 13
 Summing rows with \(Q\ge 0\) relaxes the primal and restricts the dual to \(y=Q^\top w\). On a graph, aggregating regions forces one price per region; refining the partition loosens that restriction, so the bounds are monotone. The gap equals the complementarity violation of the fine optimum and the lifted prices, mostly shipping inside regions.
 
 \[
