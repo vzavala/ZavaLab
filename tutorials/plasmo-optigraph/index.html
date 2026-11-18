@@ -446,6 +446,12 @@ body:has(#intro:not([hidden])) .toc { max-height: calc(100vh - 96px); }   /* lon
 .bridge .lbl { font-family: var(--font-display); color: var(--accent); }
 .bridge p { margin: 0; }
 
+pre .kw { color: var(--code-kw); font-weight: 600; }
+pre .mac { color: var(--code-mac); font-weight: 600; }
+pre .str { color: var(--n2); }
+pre .num { color: var(--n4); }
+pre .fn { color: var(--st2); }
+
 #lz-svg { display: block; width: 100%; height: auto; background: var(--surface); border-radius: 6px; }
 #lz-svg .nd { cursor: pointer; }
 #lz-svg .nd:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
@@ -753,6 +759,7 @@ input[type=range] { accent-color: var(--accent); }
 </div>
 <div class="panel" id="hg-panel">
   <div class="toolbar">
+    <button type="button" class="btn" id="hg-auto">Pause</button>
     <div class="ctl"><span class="ctl-label">View</span><div class="seg" role="group" aria-label="Hierarchy view" id="hg-view">
       <button type="button" data-v="full" aria-pressed="true">Full hierarchy</button><button type="button" data-v="1" aria-pressed="false">aggregate_to_depth(g, 1)</button><button type="button" data-v="0" aria-pressed="false">aggregate_to_depth(g, 0)</button></div></div>
   </div>
@@ -1005,6 +1012,7 @@ agg, refmap = aggregate_to_depth(g, 1)   # P1, P2 become nodes of A</code></pre>
 <div class="panel" id="lpn-panel">
   <div class="toolbar">
     <div class="ctl"><span class="ctl-label">Line J3–J4</span><div class="seg" role="group" aria-label="Capacity of line J3 to J4" id="lpn-cap"><button type="button" data-v="20" aria-pressed="true">limit 20 t</button><button type="button" data-v="0" aria-pressed="false">unlimited</button></div></div>
+    <button type="button" class="btn" id="lpn-auto">Pause</button>
     <div class="ctl"><span class="ctl-label">Color nodes by</span><div class="seg" role="group" aria-label="Node color" id="lpn-view"><button type="button" data-v="zone" aria-pressed="true">price zone</button><button type="button" data-v="none" aria-pressed="false">none</button></div></div>
   </div>
   <div class="two">
@@ -1073,7 +1081,7 @@ agg, refmap = aggregate_to_depth(g, 1)   # P1, P2 become nodes of A</code></pre>
 <div class="step-head"><h3>A small example</h3></div>
 <div class="prose"><p>A 4 × 4 grid: cheap supply on the left (s = cost per tonne), buyers on the right (d = value per tonne), and a shipping cost on each arc. Pick a partition. Each coarse model sums the balance rows of a region, drops the arcs inside it and keeps the cheapest arc between two regions, exactly as above, then is solved in your browser.</p></div>
 <div class="panel" id="ag-panel">
-  <div class="toolbar"><div class="ctl"><span class="ctl-label">Regions</span><div class="seg" role="group" aria-label="Number of regions" id="ag-level">
+  <div class="toolbar"><button type="button" class="btn" id="ag-auto">Pause</button><div class="ctl"><span class="ctl-label">Regions</span><div class="seg" role="group" aria-label="Number of regions" id="ag-level">
     <button type="button" data-v="0" aria-pressed="false">16 (exact)</button><button type="button" data-v="1" aria-pressed="false">8</button><button type="button" data-v="2" aria-pressed="true">4</button><button type="button" data-v="3" aria-pressed="false">2</button><button type="button" data-v="4" aria-pressed="false">1</button></div></div></div>
   <div class="two">
     <div class="sub"><span class="sub-title">Exact flows; shaded regions; $ = region price lifted to each node</span><svg id="ag-svg" viewBox="0 0 440 320" role="img" aria-label="Four by four grid network, shaded by region, with optimal flows"></svg></div>
@@ -1261,6 +1269,7 @@ ops      = OptiGraph(); add_subgraph(graph, ops)
   </div>
   <div class="sub">
     <div class="figure" id="hgb-fig"><svg id="hg-bd" viewBox="0 0 520 300" role="img" aria-label="Benders bounds on profit by iteration"></svg><div class="tip" hidden></div></div>
+    <div class="toolbar"><button type="button" class="btn" id="hg-bd-play">Pause</button><span class="hint" id="hg-bd-it" aria-live="polite"></span></div>
     <div class="legend">
       <span><span class="swatch" style="background:var(--ub)"></span>Upper bound on profit (root problem)</span>
       <span><span class="swatch" style="background:var(--lb)"></span>Best plan found so far</span>
@@ -1538,6 +1547,7 @@ cg, info = coarsen(g; node_group, var_group, con_group)
   <div class="toolbar">
     <div class="ctl"><span class="ctl-label">Overlap ω</span><div class="seg" role="group" aria-label="Overlap" id="ls-w"></div></div>
     <div class="ctl"><span class="ctl-label">Updates</span><div class="seg" role="group" aria-label="Update order"><button type="button" data-v="jacobi" aria-pressed="true">Jacobi (parallel)</button><button type="button" data-v="gauss_seidel" aria-pressed="false">Gauss–Seidel</button></div></div>
+    <button type="button" class="btn" id="ls-play">Pause</button>
   </div>
   <div class="stats">
     <div class="stat"><span class="v" id="ls-it">–</span><span class="l" id="ls-it-l">iterations to error below 10⁻⁶</span></div>
@@ -1945,12 +1955,14 @@ expanded = [expand(g, w, ω) for w in windows]</code></pre></div>
     <div class="ctl"><span class="ctl-label">Battery</span><div class="seg" role="group" aria-label="Battery" id="dcx-bat"><button type="button" data-v="0" aria-pressed="false">off</button><button type="button" data-v="1" aria-pressed="true">on</button></div></div>
     <div class="ctl"><span class="ctl-label">Spatial virtual link</span><div class="seg" role="group" aria-label="Spatial virtual link" id="dcx-sp"><button type="button" data-v="0" aria-pressed="false">off</button><button type="button" data-v="1" aria-pressed="true">on</button></div></div>
     <div class="ctl"><span class="ctl-label">Temporal virtual link</span><div class="seg" role="group" aria-label="Temporal virtual link" id="dcx-tm"><button type="button" data-v="0" aria-pressed="false">off</button><button type="button" data-v="1" aria-pressed="true">on</button></div></div>
+    <button type="button" class="btn" id="dcx-play">Pause</button>
     <span class="hint" id="dcx-status" aria-live="polite"></span>
   </div>
   <div class="two">
     <div class="sub"><span class="sub-title">Nodal prices ($/MWh); faint: no battery, no virtual links</span><svg id="dcx-lmp" viewBox="0 0 420 260" role="img" aria-label="Nodal prices at the three buses over 24 hours"></svg></div>
     <div class="sub"><span class="sub-title">Data-center load (MW): dashed requested, solid served</span><svg id="dcx-load" viewBox="0 0 420 260" role="img" aria-label="Requested and served data-center load over 24 hours"></svg></div>
   </div>
+  <p class="caption num" id="dcx-hour"></p>
   <div class="legend" id="dcx-leg"></div>
   <div class="diff-box"><table class="diff num" id="dcx-table"></table></div>
   <p class="caption" id="dcx-read" aria-live="polite"></p>
@@ -2020,6 +2032,7 @@ end
 <div class="panel" id="cp-run">
   <div class="toolbar">
     <div class="ctl"><span class="ctl-label">Carbon price</span><input type="range" id="cp-price" min="0" max="300" step="10" value="120" aria-label="Carbon price in USD per tonne"><span class="hint" id="cp-price-v">$120/t</span></div>
+    <button type="button" class="btn" id="cp-play">Pause</button>
     <div class="ctl"><span class="ctl-label">Grid emissions</span><div class="seg" role="group" aria-label="Grid emission trajectory" id="cp-grid">
       <button type="button" data-v="fast" aria-pressed="true">560 &rarr; 50 kg/MWh</button><button type="button" data-v="slow" aria-pressed="false">560 &rarr; 360</button></div></div>
     <div class="ctl"><span class="ctl-label">Heat pump and solar cost</span><div class="seg" role="group" aria-label="Technology cost scenario" id="cp-cost">
@@ -2976,7 +2989,25 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     });
   });
   const kIn = document.getElementById("k");
-  kIn.addEventListener("input", () => { state.k = +kIn.value; document.getElementById("kval").textContent = kIn.value; updateLab(); });
+  kIn.addEventListener("input", () => { kStop(); state.k = +kIn.value; document.getElementById("kval").textContent = kIn.value; updateLab(); });
+
+  /* animate the split: step through subproblem counts so blocks form and cut links light up */
+  kIn.closest(".toolbar").insertAdjacentHTML("beforeend", '<button type="button" class="btn" id="k-play">Pause</button>');
+  const kBtn = document.getElementById("k-play"), decSec = document.getElementById("decompose");
+  const K_SEQ = [1, 2, 3, 4, 6, 8, 10, 13];
+  let kTimer = null, kStep = K_SEQ.length - 1, kHold = 0;
+  function setK(v) { state.k = v; kIn.value = v; document.getElementById("kval").textContent = v; updateLab(); }
+  function kStart() {
+    if (kTimer) return; kBtn.textContent = "Pause";
+    kTimer = setInterval(() => {
+      if (decSec.hidden) { kStop(); return; }
+      if (kStep >= K_SEQ.length - 1) { if (++kHold < 3) return; kHold = 0; kStep = -1; }
+      setK(K_SEQ[++kStep]);
+    }, 700);
+  }
+  function kStop() { clearInterval(kTimer); kTimer = null; kBtn.textContent = "Play"; }
+  kBtn.addEventListener("click", () => { if (kTimer) kStop(); else kStart(); });
+  if (reduceMotion) kBtn.textContent = "Play";
   const ordBtns = { part: "ord-part", scr: "ord-scr" };
   Object.entries(ordBtns).forEach(([key, id]) => {
     document.getElementById(id).addEventListener("click", () => {
@@ -2992,7 +3023,7 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     if (document.getElementById("cv-lab").clientWidth) { lab.layout(); updateLab(); }
   }
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
-  hooks.spacetime = renderAll; hooks.decompose = renderAll;
+  hooks.spacetime = renderAll; hooks.decompose = () => { renderAll(); if (!reduceMotion) kStart(); };
   renderAll();
   let rT = null, lastW = window.innerWidth;
   window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(renderAll, 120); });
@@ -3373,6 +3404,7 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
 
   /* ---------- Benders convergence ---------- */
   const bd = document.getElementById("hg-bd"), btip = document.querySelector("#hgb-fig .tip");
+  let shown = H.blb.length;   // iterations revealed (animation)
   function drawBenders() {
     const up = H.blb.map(v => -v), feas = H.bub.map(v => -v), n = up.length, opt = -H.mono;
     const W = 520, Hh = 300, m = { l: 58, r: 16, t: 20, b: 40 }, ymin = 0, ymax = 14000;
@@ -3385,6 +3417,7 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     h += `<text x="${m.l + 6}" y="${y(opt) - 6}" font-size="10" fill="var(--muted)">exact optimum ${fmt(opt)}</text>`;
     const series = [[up, "var(--ub)", "u"], [feas, "var(--lb)", "f"]];
     series.forEach(([vals, col, k]) => {
+      vals = vals.slice(0, shown);
       h += `<polyline points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
       vals.forEach((v, i) => {
         const off = v > ymax ? "up" : v < ymin ? "down" : null, cx = x(i), cy = y(v);
@@ -3396,6 +3429,8 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     });
     h += `<text x="${W - m.r}" y="${m.t + 10}" text-anchor="end" font-size="10" fill="var(--muted)">▲▼ off scale; hover for value</text>`;
     bd.innerHTML = h;
+    const k = shown - 1;
+    document.getElementById("hg-bd-it").textContent = `iteration ${shown} of ${n}: profit bound ${fmt(up[k])}, best plan's profit ${fmt(feas[k])}${shown === n ? " (gap closed)" : ""}`;
   }
   bd.addEventListener("pointermove", ev => {
     const el = ev.target.closest(".bdh");
@@ -3457,9 +3492,26 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
   document.querySelectorAll("#hierarchy [data-k]").forEach(b => b.addEventListener("click", () => { st.K = +b.dataset.k; if (st.K === 2) st.r = "first"; drawChain(); }));
   document.querySelectorAll("#hierarchy [data-r]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) { st.r = b.dataset.r; drawChain(); } }));
 
+  /* animate the Benders iterations: bounds close in one iteration at a time */
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bdBtn = document.getElementById("hg-bd-play"), sec = document.getElementById("hierarchy");
+  let bdTimer = null, hold = 0;
+  function bdStart() {
+    if (bdTimer) return; bdBtn.textContent = "Pause";
+    if (shown >= H.blb.length) { shown = 1; hold = 0; drawBenders(); }
+    bdTimer = setInterval(() => {
+      if (sec.hidden) { bdStop(); return; }
+      if (shown >= H.blb.length) { if (++hold < 3) return; hold = 0; shown = 0; }
+      shown++; drawBenders();
+    }, 650);
+  }
+  function bdStop() { clearInterval(bdTimer); bdTimer = null; bdBtn.textContent = "Play"; }
+  bdBtn.addEventListener("click", () => { if (bdTimer) bdStop(); else bdStart(); });
+  if (calm) bdBtn.textContent = "Play";
+
   function renderAll() { drawGraph(); drawProfile(); drawBenders(); drawChain(); }
   renderAll();
-  hooks.hierarchy = renderAll;
+  hooks.hierarchy = () => { renderAll(); if (!calm) bdStart(); };
 })();
 </script>
 
@@ -4157,11 +4209,29 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
       : `With ω = ${W}, each subproblem also solves a ring ${W} hop${W > 1 ? "s" : ""} wide around its block. Errors in the fixed boundary flows fade across that ring before they reach the block it keeps.`;
   }
   document.querySelectorAll('#locality [data-r]').forEach(b => b.addEventListener("click", () => { rc = +b.dataset.r; document.querySelectorAll('#locality [data-r]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); heat(); decay(); }));
-  $("ls-w").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; W = +b.dataset.w; $("ls-w").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); domain(); conv(); });
+  function setW(w) { W = w; $("ls-w").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.w === w))); domain(); conv(); }
+  $("ls-w").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; wStop(); setW(+b.dataset.w); });
+  /* animate ω: the expanded subdomain grows ring by ring and its convergence curve is highlighted */
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let wTimer = null, wHold = 0;
+  function wStart() {
+    const sec = $("ls-dom").closest("section");   // the Schwarz section (moved there by the organize step)
+    if (wTimer || sec.hidden) return; $("ls-play").textContent = "Pause";
+    wTimer = setInterval(() => {
+      if (sec.hidden) { wStop(); return; }
+      const i = ws.indexOf(W);
+      if (i === ws.length - 1) { if (++wHold < 2) return; wHold = 0; setW(ws[0]); return; }
+      setW(ws[i + 1]);
+    }, 1100);
+  }
+  function wStop() { clearInterval(wTimer); wTimer = null; $("ls-play").textContent = "Play"; }
+  $("ls-play").addEventListener("click", () => { if (wTimer) wStop(); else wStart(); });
+  if (calm) $("ls-play").textContent = "Play";
   document.querySelectorAll('#schwarz [data-v]').forEach(b => b.addEventListener("click", () => { V = b.dataset.v; document.querySelectorAll('#schwarz [data-v]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); conv(); }));
   const all = () => { heat(); decay(); domain(); conv(); };
   all();
-  hooks.locality = all;
+  // the organize step makes hooks.schwarz call this locality hook, so starting here covers the Schwarz chapter
+  hooks.locality = () => { all(); if (!calm) wStart(); };
 })();
 </script>
 
@@ -4270,14 +4340,23 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
       ? `The bold arcs carry flow strictly between their limits: they form the basis, a forest rooted at the ringed price-setters. ${nz} price zone${nz > 1 ? "s" : ""}: each node is colored by the price-setter that absorbs a change there, and its price is that setter's price adjusted by shipping costs. Click a node to inject one tonne.`
       : `One extra tonne at ${PICK} travels ${hops.length} hop${hops.length === 1 ? "" : "s"} and is absorbed by ${setter[PICK]}, which ${P[setter[PICK]][3] === "s" ? "supplies one tonne less" : "buys one tonne more"}. Every arc on the path changes by the full tonne, and every other arc is unchanged: no decay, a finite reach.`;
   }
-  $("lpn-svg").addEventListener("click", ev => { const t = ev.target.closest("[data-n]"); PICK = t ? (PICK === t.dataset.n ? null : t.dataset.n) : null; draw(); });
+
+  // autoplay loop while the chapter is open (paused by the button, by user input, or when the chapter is hidden)
+  const __calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let __t = null;
+  const __vis = () => { const sec = $("lpn-svg").closest("section"); return sec && !sec.hidden; };
+  function __stop() { clearInterval(__t); __t = null; if ($("lpn-auto")) $("lpn-auto").textContent = "Play"; }
+  function __start() { if (__t || __calm) return; if ($("lpn-auto")) $("lpn-auto").textContent = "Pause";
+    __t = setInterval(() => { if (!__vis()) { __stop(); return; } const seq = ["S1", "S2", "M1", "J4", "J6", "S3", "M2", null]; PICK = seq[(seq.indexOf(PICK) + 1) % seq.length]; draw(); }, 2200); }
+  if ($("lpn-auto")) $("lpn-auto").addEventListener("click", () => { if (__t) __stop(); else __start(); });
+  $("lpn-svg").addEventListener("click", ev => { __stop(); const t = ev.target.closest("[data-n]"); PICK = t ? (PICK === t.dataset.n ? null : t.dataset.n) : null; draw(); });
   const seg = (id, fn) => $(id).addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
   seg("lpn-cap", v => { CAP = +v; PICK = null; draw(); });
   seg("lpn-view", v => { VIEW = v; draw(); });
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
   const prev = hooks.locality;
-  hooks.locality = () => { if (prev) prev(); draw(); };
-  const boot = () => { if (!document.getElementById("locality").hidden) draw(); };
+  hooks.locality = () => { if (prev) prev(); draw(); __start(); };
+  const boot = () => { if (!document.getElementById("locality").hidden) { draw(); __start(); } };
   if (window.solver) boot(); else window.addEventListener("load", boot);
 })();
 </script>
@@ -4962,10 +5041,19 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
         ? "aggregate_to_depth(g, 1) keeps one level of subgraphs: the plants inside region A collapse into two nodes, joined by A's edge. Regions B and C are unchanged; the edges inside each plant are now constraints inside a node."
         : `aggregate_to_depth(g, 0) keeps no subgraphs: each region is one node, and only the root's ${shown} edges remain between them. This is how the case study's regions are built from counties.`;
   }
-  $("hg-view").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; view = b.dataset.v; $("hg-view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw(); });
+
+  // autoplay loop while the chapter is open (paused by the button, by user input, or when the chapter is hidden)
+  const __calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let __t = null;
+  const __vis = () => { const sec = $("hg-svg").closest("section"); return sec && !sec.hidden; };
+  function __stop() { clearInterval(__t); __t = null; if ($("hg-auto")) $("hg-auto").textContent = "Play"; }
+  function __start() { if (__t || __calm) return; if ($("hg-auto")) $("hg-auto").textContent = "Pause";
+    __t = setInterval(() => { if (!__vis()) { __stop(); return; } const seq = ["full", "1", "0"]; view = seq[(seq.indexOf(view) + 1) % 3]; $("hg-view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === view))); draw(); }, 2400); }
+  if ($("hg-auto")) $("hg-auto").addEventListener("click", () => { if (__t) __stop(); else __start(); });
+  $("hg-view").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; __stop(); view = b.dataset.v; $("hg-view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw(); });
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
-  hooks.hiergraphs = draw;
-  draw();
+  hooks.hiergraphs = () => { draw(); __start(); };
+  draw(); if (__vis()) __start();
 })();
 </script>
 
@@ -5154,11 +5242,20 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
       : `${Lv.n} region${Lv.n > 1 ? "s" : ""}: bound ${z[L].toFixed(1)} ≥ z* = ${z[0].toFixed(1)}, a gap of ${gap.toFixed(1)}. The region prices, lifted to the nodes (the $ labels), satisfy every arc's dual condition (largest |price difference| − cost = ${viol[L].toFixed(2)} ≤ 0). The exact flows pay ${inside[L].toFixed(1)} for shipping on the dashed arcs inside regions, which the coarse model ships for free: ${gap > 1e-6 ? (100 * Math.min(1, inside[L] / gap)).toFixed(0) + "% of the gap's size" : "no gap"}.`;
   }
   const seg = (sid, fn) => $(sid).addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $(sid).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
-  seg("ag-level", v => { CUR = +v; draw(); });
+
+  // autoplay loop while the chapter is open (paused by the button, by user input, or when the chapter is hidden)
+  const __calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let __t = null;
+  const __vis = () => { const sec = $("ag-svg").closest("section"); return sec && !sec.hidden; };
+  function __stop() { clearInterval(__t); __t = null; if ($("ag-auto")) $("ag-auto").textContent = "Play"; }
+  function __start() { if (__t || __calm) return; if ($("ag-auto")) $("ag-auto").textContent = "Pause";
+    __t = setInterval(() => { if (!__vis()) { __stop(); return; } CUR = (CUR + 1) % LEVELS.length; $("ag-level").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === CUR))); draw(); }, 1900); }
+  if ($("ag-auto")) $("ag-auto").addEventListener("click", () => { if (__t) __stop(); else __start(); });
+  seg("ag-level", v => { __stop(); CUR = +v; draw(); });
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
   const prev = hooks.aggtheory;
-  hooks.aggtheory = () => { if (prev) prev(); draw(); };
-  const boot = () => { if (!document.getElementById("aggtheory").hidden) draw(); };
+  hooks.aggtheory = () => { if (prev) prev(); draw(); __start(); };
+  const boot = () => { if (!document.getElementById("aggtheory").hidden) { draw(); __start(); } };
   if (window.solver) boot(); else window.addEventListener("load", boot);
 })();
 </script>
@@ -5456,15 +5553,15 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     const all = P.flat(), mean = all.reduce((a, x) => a + x, 0) / all.length;
     const std = Math.sqrt(all.reduce((a, x) => a + (x - mean) ** 2, 0) / all.length);
     let curt = 0, shed = 0, earnS = 0, earnT = 0, movedS = 0, movedT = 0;
-    const served = DATA.dc.map(d => d.slice());
+    const served = DATA.dc.map(d => d.slice()), spH = Array(H).fill(0), tOut = Array(H).fill(0), tIn = Array(H).fill(0);   // per hour: net DC1 -> DC2, delayed out, arriving late
     for (let t = 0; t < H; t++) {
       curt += DATA.wind[t] - val(`g0_${t}`); shed += val(`sh1_${t}`) + val(`sh2_${t}`);
       if (o.sp) [[0, 1], [1, 0]].forEach(([k, m]) => { const x = val(`vs${k}${m}_${t}`); if (x > 1e-7) {
-        served[k][t] -= x; served[m][t] += x; movedS += x; earnS += x * (P[DATA.dcBus[k]][t] - P[DATA.dcBus[m]][t]); } });
+        served[k][t] -= x; served[m][t] += x; movedS += x; spH[t] += k === 0 ? x : -x; earnS += x * (P[DATA.dcBus[k]][t] - P[DATA.dcBus[m]][t]); } });
       if (o.tm) for (let k = 0; k < 2; k++) for (let l = 1; l <= DATA.L && t + l < H; l++) { const x = val(`vt${k}_${t}_${l}`); if (x > 1e-7) {
-        const b = DATA.dcBus[k]; served[k][t] -= x; served[k][t + l] += x; movedT += x; earnT += x * (P[b][t] - P[b][t + l]); } }
+        const b = DATA.dcBus[k]; served[k][t] -= x; served[k][t + l] += x; movedT += x; tOut[t] += x; tIn[t + l] += x; earnT += x * (P[b][t] - P[b][t + l]); } }
     }
-    return { cost: r.result, P, std, mean, peak: Math.max(...all), curt, shed, served, earnS, earnT, movedS, movedT };
+    return { cost: r.result, P, std, mean, peak: Math.max(...all), curt, shed, served, earnS, earnT, movedS, movedT, spH, tOut, tIn };
   }
 
   const BUSN = ["Wind hub", "City A", "City B"];
@@ -5538,6 +5635,25 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
       ? `Cost falls ${pct.toFixed(1)}% and the price spread across buses and hours drops from ${R0.std.toFixed(1)} to ${R.std.toFixed(1)} $/MWh. The data centers moved ${fmt(R.movedS + R.movedT)} MWh and are paid $${fmt(earn)}: each MWh earns the price where (or when) it was removed minus the price where it was placed, so the flatter the prices, the less each MWh earns. ${S.sp ? "At night the spatial link sends DC1's load to city B, which can still take wind, so less wind is curtailed. " : ""}${S.tm ? "In the evening the temporal link delays jobs past the peak." : ""}`
       : S.bat ? `The battery alone cuts cost ${pct.toFixed(1)}% by charging at night and covering city A's evening peak, but the data centers cannot help: with no virtual link their load is fixed.`
       : `No flexibility: city A's evening peak runs the 150 $/MWh peaker behind a full line, and wind is curtailed at night.`;
+    drawCursor();
+  }
+
+  // ---------------- hour cursor: a band on both charts, a highlighted column on the graph (hour mod 6), a readout
+  let HR = 0;
+  function drawCursor() {
+    const R = cache[key(S)]; if (!R) return;
+    const acc = css("--accent"), m = { l: 40, r: 10, t: 10, b: 24 }, xs = t => m.l + t / H * (420 - m.l - m.r);
+    ["dcx-lmp", "dcx-load"].forEach(id => { const svg = $(id); svg.querySelectorAll(".dcx-cur").forEach(e => e.remove());
+      svg.insertAdjacentHTML("beforeend", `<g class="dcx-cur" pointer-events="none"><rect x="${xs(HR).toFixed(1)}" y="${m.t}" width="${(xs(1) - xs(0)).toFixed(1)}" height="${260 - m.t - m.b}" fill="${acc}" opacity="0.14"/>` +
+        `<line x1="${xs(HR + 0.5).toFixed(1)}" x2="${xs(HR + 0.5).toFixed(1)}" y1="${m.t}" y2="${260 - m.b}" stroke="${acc}" stroke-width="1.4"/></g>`); });
+    const g = $("dcx-graph"), c = HR % 6, x = 130 + c * 92;
+    g.querySelectorAll(".dcx-cur").forEach(e => e.remove());
+    g.insertAdjacentHTML("afterbegin", `<g class="dcx-cur" pointer-events="none"><rect x="${x - 44}" y="24" width="88" height="250" rx="8" fill="${acc}" opacity="0.12"/>` +
+      `<text x="${x}" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="${acc}">now ${HR}:00</text></g>`);
+    const p = b => fmt(R.P[b][HR]), sp = R.spH[HR];
+    $("dcx-hour").textContent = `Hour ${HR}:00–${HR + 1}:00 · prices ($/MWh): wind hub ${p(0)}, city A ${p(1)}, city B ${p(2)} · ` +
+      (S.sp ? `spatial link: ${Math.abs(sp) < 0.05 ? "idle" : `${fmt(Math.abs(sp), 1)} MW ${sp > 0 ? "DC1 → DC2" : "DC2 → DC1"}`}` : "spatial link off") + " · " +
+      (S.tm ? `temporal link: ${fmt(R.tOut[HR], 1)} MW delayed out of this hour, ${fmt(R.tIn[HR], 1)} MW arriving late` : "temporal link off");
   }
 
   function drawFlex() {
@@ -5574,7 +5690,22 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     $("dcx-" + id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     S[id] = +b.dataset.v; update();
   }));
-  const draw = () => { drawGraph(); update(); };
+  // autoplay the 24 hours while the chapter is visible; 1 s pause at the end of the day
+  const STEP = 700, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let playing = !calm, timer = null, hold = 0;
+  const setBtn = () => { $("dcx-play").textContent = playing ? "Pause" : "Play the 24 hours"; };
+  const stopTimer = () => { clearInterval(timer); timer = null; };
+  function tick() {
+    if ($("datacenters").hidden) { stopTimer(); return; }
+    if (!cache[key(S)]) return;                      // still solving a new toggle setting
+    if (hold > 0) { hold--; return; }
+    HR = (HR + 1) % H; if (HR === H - 1) hold = Math.round(1000 / STEP);
+    drawCursor();
+  }
+  const startTimer = () => { if (!timer && playing && solver) timer = setInterval(tick, STEP); };
+  $("dcx-play").addEventListener("click", () => { playing = !playing; setBtn(); if (playing) startTimer(); else stopTimer(); });
+  setBtn();
+  const draw = () => { drawGraph(); update(); startTimer(); };
   hooks.datacenters = draw;
   if (!document.getElementById("datacenters").hidden) draw();
 })();
@@ -5738,8 +5869,8 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     g += `<circle cx="${xs(cur.e).toFixed(1)}" cy="${ys(cur.c).toFixed(1)}" r="6.5" fill="none" stroke="${css("--cut")}" stroke-width="2.4"/>`;
     $("cp-pareto").innerHTML = g;
   }
-  function draw() {
-    drawGraph();
+  function draw() { drawGraph(); drawRun(); }
+  function drawRun() {
     if (!window.solver) { $("cp-read").textContent = "The solver library did not load, so this example cannot run here."; return; }
     const sw = sweep(), r = sw[PRICES.indexOf(PRICE)], r0 = sw[0];
     if (!r) { $("cp-read").textContent = "The LP did not solve."; return; }
@@ -5766,10 +5897,25 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   }
   const seg = (id, fn) => $(id).addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); draw(); });
   seg("cp-grid", v => { GRID = v; }); seg("cp-cost", v => { COSTS = v; });
-  $("cp-price").addEventListener("input", () => { PRICE = +$("cp-price").value; $("cp-price-v").textContent = `$${PRICE}/t`; draw(); });
+  // autoplay: sweep the carbon price 0 -> 300 while the chapter is visible, 1 s pause at the end; dragging the slider pauses
+  const STEP = 400, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let playing = !calm, timer = null, hold = 0;
+  const setBtn = () => { $("cp-play").textContent = playing ? "Pause" : "Play the sweep"; $("cp-read").setAttribute("aria-live", playing ? "off" : "polite"); };
+  const stopTimer = () => { clearInterval(timer); timer = null; };
+  const setPrice = p => { PRICE = p; $("cp-price").value = p; $("cp-price-v").textContent = `$${PRICE}/t`; };
+  function tick() {
+    if ($("campus").hidden || !window.solver) { stopTimer(); return; }
+    if (hold > 0) { hold--; return; }
+    setPrice(PRICE >= 300 ? 0 : PRICE + 10); if (PRICE === 300) hold = Math.round(1000 / STEP);
+    drawRun();   // the 31 solves per scenario are cached in sweeps, so a frame only redraws
+  }
+  const startTimer = () => { if (!timer && playing && window.solver) timer = setInterval(tick, STEP); };
+  $("cp-play").addEventListener("click", () => { playing = !playing; setBtn(); if (playing) startTimer(); else stopTimer(); });
+  setBtn();
+  $("cp-price").addEventListener("input", () => { if (playing) { playing = false; stopTimer(); setBtn(); } setPrice(+$("cp-price").value); drawRun(); });
   const visible = () => !$("campus").hidden;
   const hooks = (window.tutorialHooks = window.tutorialHooks || {});
-  const show = () => { if (window.typesetChapter) window.typesetChapter("campus"); draw(); };
+  const show = () => { if (window.typesetChapter) window.typesetChapter("campus"); draw(); startTimer(); };
   hooks.campus = show;
   const reTheme = () => { if (visible()) draw(); };
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", reTheme);
@@ -5790,6 +5936,31 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     const el = document.getElementById(id);
     if (el && !el.hidden) hooks[id]();
   }
+})();
+</script>
+
+<script>
+(() => {
+  const RX = /(#.*$)|("(?:[^"\\]|\\.)*")|(@[A-Za-z_][\w!]*)|\b(function|end|for|in|if|else|elseif|return|using|import|while|begin|let|const|do|true|false|nothing|struct|mutable|try|catch|where|local|global)\b|(\b\d+(?:\.\d+)?(?:e[-+]?\d+)?\b)|([A-Za-z_][\w!]*)(?=\()/gm;
+  const CLS = [null, "cm", "str", "mac", "kw", "num", "fn"];
+  function color(text) {
+    const frag = document.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0;
+    while ((m = RX.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const k = m.slice(1).findIndex(x => x !== undefined) + 1, sp = document.createElement("span");
+      sp.className = CLS[k]; sp.textContent = m[0]; frag.appendChild(sp); last = m.index + m[0].length;
+      if (!m[0].length) RX.lastIndex++;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    return frag;
+  }
+  document.querySelectorAll("pre").forEach(pre => {
+    const root = pre.querySelector("code") || pre;
+    if (root.dataset.hl) return; root.dataset.hl = "1";
+    const nodes = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) if (!w.currentNode.parentElement.closest(".cm, .kw, .mac, .str, .num, .fn, .k, .m, .s, .n")) nodes.push(w.currentNode);
+    nodes.forEach(t => t.parentNode.replaceChild(color(t.nodeValue), t));
+  });
 })();
 </script>
 
