@@ -285,6 +285,15 @@ td.barcell { width: 28%; }
 .pg-link-form select { font: 0.85rem var(--font-mono); padding: 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--surface); color: var(--ink); max-width: 100%; }
 .pg-head { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) 64px auto; gap: 8px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 #pg-graph, #pg-matrix { display: block; width: 100%; height: auto; }
+.pg-dual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .pg-dual { grid-template-columns: minmax(0, 1fr); } }
+#pg-graph { max-height: 230px; }
+#pg-matrix { max-width: 340px; max-height: 160px; margin: 6px auto 0; }
+.pg-alg { display: grid; gap: 3px; font-size: 0.86rem; overflow-x: auto; }
+.pg-alg .r { border-left: 3px solid var(--rule); padding: 1px 8px; border-radius: 3px; cursor: default; }
+.pg-alg .r.on { background: var(--tint); }
+.pg-alg .lab { font: 600 0.66rem var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+#pg-graph circle.on { stroke: var(--ink); stroke-width: 3.5; }
 #pg-graph text, #pg-matrix text { font-family: var(--font-mono); }
 .pg-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -421,8 +430,10 @@ dl.gloss dd { margin: 0; color: var(--muted); }
 /* compact figures: maps at most 680 px wide, square figures 360 px, every other chart at most 340 px tall */
 #pl-map, #pd-map, #pz-map, #rf-map, #gs-map { max-width: 560px; margin-left: auto; margin-right: auto; }
 #cv-lab, #cv-see, #sa-chart, #la-sweep, #hg-profile, #dcx-graph, #lpn-svg, #hg-svg, #cp-graph, #dcx-bars, #qd-strip { max-width: 760px; max-height: 340px; margin-left: auto; margin-right: auto; }
-#sc-map, #cl-map, #ls-dom, #la-cg, #ls-heat, #mtx, #ag-svg, #cv-mat { max-width: 360px; margin-left: auto; margin-right: auto; }
+#sc-map, #cl-map, #ls-dom, #la-cg, #ls-heat, #ag-svg, #cv-mat { max-width: 360px; margin-left: auto; margin-right: auto; }
 .chapter .sub > svg, .chapter .panel svg, .chapter .figure svg { max-height: 340px; }
+#mtx { max-width: 280px; margin-left: auto; margin-right: auto; }
+#wgraph { max-width: 620px; margin-left: auto; margin-right: auto; }
 .chapter .km-pic svg, .chapter .st-card svg, .chapter .lv-icon, mjx-container svg { max-height: none; }
 body:has(#intro:not([hidden])) footer { display: none; }
 body:has(#intro:not([hidden])) { padding-bottom: 0; }
@@ -467,6 +478,13 @@ pre .fn { color: var(--st2); }
 
 #usf-map { display: block; width: 100%; max-width: 640px; margin: 0 auto; height: auto; aspect-ratio: 16 / 10; background: var(--surface); border-radius: 6px; }
 #usf-pick { font: inherit; padding: 3px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); }
+
+.app-form { max-width: none; margin: 4px 0 14px; }
+.app-form .af-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; }
+@media (max-width: 860px) { .app-form .af-grid { grid-template-columns: minmax(0, 1fr); } }
+.app-form ul { margin: 2px 0 6px; padding-left: 16px; font-size: 0.86rem; }
+.app-form .af-k { font: 700 0.68rem var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.app-form .st-eq { overflow-x: auto; font-size: 0.9rem; }
 
 /* ===== Wisconsin scheme (CBE twin kit / ChemE Applications), applied last ===== */
 :root {
@@ -662,9 +680,12 @@ input[type=range] { accent-color: var(--accent); }
         <div class="stat"><span class="v" id="pg-s-vars">0</span><span class="l">variables</span></div>
         <div class="stat"><span class="v" id="pg-s-blocks">0</span><span class="l">independent blocks</span></div>
       </div>
-      <svg id="pg-graph" viewBox="0 0 420 260" role="img" aria-label="Your OptiGraph"></svg>
+      <div class="pg-dual">
+        <div><span class="sub-title">Graph</span><svg id="pg-graph" viewBox="0 0 420 260" role="img" aria-label="Your OptiGraph"></svg></div>
+        <div><span class="sub-title">Algebra</span><div id="pg-alg" class="pg-alg" aria-live="polite"></div></div>
+      </div>
       <svg id="pg-matrix" viewBox="0 0 420 220" role="img" aria-label="Constraint matrix of your OptiGraph"></svg>
-      <p class="caption">Columns are variables grouped by node; rows are local constraints (shaded by block), then linking constraints (orange).</p>
+      <p class="caption">The same problem two ways: each node is a block of variables with its local constraints (one algebra row per node), each edge is a linking constraint (orange rows). Hover a node or a row to see its counterpart. Below, the constraint matrix: columns are variables grouped by node, rows are local constraints, then links.</p>
     </div>
   </div>
   <div class="toolbar">
@@ -1773,6 +1794,21 @@ run_algorithm!(alg)</pre>
       <h2 class="ch-title">Natural gas: components</h2><p class="ch-sub">Each piece of equipment is its own small graph</p>
     </div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#jump">5 · From JuMP to Plasmo</a> <a href="#hiergraphs">3 · Hierarchical graphs</a><span class="cl-k">Used in</span> <a href="#spacetime">16 · Natural gas: space-time</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: natural gas network (Plasmo.jl tutorial model; Jalving, Cao &amp; Zavala 2019)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>pipelines \(\ell\in\mathcal L\), each discretized at points \(k=1,\dots,K\)</li><li>junctions \(j\in\mathcal J\); compressors \(c\in\mathcal C\)</li><li>suppliers and demands attached to junctions</li><li>periods \(t=1,\dots,T\) (24 h)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(\Delta t,\ \Delta x\): time and space steps</li><li>\(c_1,c_2,c_3\): pipe constants (area, sound speed, friction)</li><li>\(d_{j,t}\): demand; \(\alpha_s,\ \alpha_c\): supply and compression prices</li><li>\(\underline p,\overline p\), \(\overline\eta\): pressure and boost limits</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(p_{\ell,t,k},\ f_{\ell,t,k}\): pressure and flow along each pipe</li><li>\(\theta_{j,t}\): junction pressure; \(s_{j,t}\): supply</li><li>\(\eta_{c,t},\ P_{c,t}\): compressor boost and power</li><li>\(m_{\ell,t}\): line pack</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\min\ & \sum_t\Big(\sum_{j}\alpha_s\,s_{j,t}+\sum_c\alpha_c\,P_{c,t}\Big)\\
+\text{s.t. }& \tfrac{p_{\ell,t,k}-p_{\ell,t-1,k}}{\Delta t}+c_1\tfrac{f_{\ell,t,k+1}-f_{\ell,t,k}}{\Delta x}=0,\quad
+\tfrac{f_{\ell,t,k}-f_{\ell,t-1,k}}{\Delta t}=-c_2\tfrac{p_{\ell,t,k+1}-p_{\ell,t,k}}{\Delta x}-c_3\tfrac{f_{\ell,t,k}|f_{\ell,t,k}|}{p_{\ell,t,k}} &&\text{(pipes)}\\
+& \textstyle\sum_{\ell\to j} f^{\text{out}}_{\ell,t}-\sum_{j\to\ell} f^{\text{in}}_{\ell,t}+s_{j,t}=d_{j,t},\qquad p^{\text{in}}_{\ell,t}=\theta_{j,t},\ p^{\text{out}}_{\ell,t}=\theta_{j',t} &&\text{(junctions)}\\
+& p^{\text{out}}_{c,t}=\eta_{c,t}\,p^{\text{in}}_{c,t},\quad P_{c,t}=c_pT f_{c,t}\big(\eta_{c,t}^{(\gamma-1)/\gamma}-1\big),\quad 1\le\eta_{c,t}\le\overline\eta &&\text{(compressors)}\\
+& m_{\ell,t}=\tfrac{A}{c^2}\textstyle\sum_k p_{\ell,t,k}\Delta x,\quad \sum_\ell m_{\ell,T}\ge\sum_\ell m_{\ell,1},\qquad \underline p\le p\le\overline p &&\text{(line pack, limits)}
+\end{aligned}\]</div><p class="muted">13 pipelines with 6 points each, 12 compressors, 26 junctions and 24 hourly periods: a nonlinear program whose graph is built in this chapter.</p>
+</div>
+
 <p class="lede prose">A day of gas transport through 13 pipelines and 12 compressors is one large nonlinear optimal control problem. As an OptiGraph it has a shape you can inspect and cut into parallel pieces. Chapters 9, 15 and 16 use it.</p>
 <div class="schematic-box" aria-label="Schematic of the gas network: a supply, then 13 pipelines alternating with 12 compressor stations, then a demand">
   <svg class="schematic" id="schematic" viewBox="0 0 1000 92" role="img"></svg>
@@ -1851,6 +1887,21 @@ end</pre>
       <h2 class="ch-title">Natural gas: space-time</h2><p class="ch-sub">The graph shows the problem's shape</p>
     </div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#structures">2 · Structures as graphs</a> <a href="#components">15 · Natural gas: components</a> <a href="#decompose">9 · Partition and decompose</a></div>
+<div class="thm app-form"><b class="lbl">Formulation (same model as the previous chapter): natural gas network (Plasmo.jl tutorial model; Jalving, Cao &amp; Zavala 2019)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>pipelines \(\ell\in\mathcal L\), each discretized at points \(k=1,\dots,K\)</li><li>junctions \(j\in\mathcal J\); compressors \(c\in\mathcal C\)</li><li>suppliers and demands attached to junctions</li><li>periods \(t=1,\dots,T\) (24 h)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(\Delta t,\ \Delta x\): time and space steps</li><li>\(c_1,c_2,c_3\): pipe constants (area, sound speed, friction)</li><li>\(d_{j,t}\): demand; \(\alpha_s,\ \alpha_c\): supply and compression prices</li><li>\(\underline p,\overline p\), \(\overline\eta\): pressure and boost limits</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(p_{\ell,t,k},\ f_{\ell,t,k}\): pressure and flow along each pipe</li><li>\(\theta_{j,t}\): junction pressure; \(s_{j,t}\): supply</li><li>\(\eta_{c,t},\ P_{c,t}\): compressor boost and power</li><li>\(m_{\ell,t}\): line pack</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\min\ & \sum_t\Big(\sum_{j}\alpha_s\,s_{j,t}+\sum_c\alpha_c\,P_{c,t}\Big)\\
+\text{s.t. }& \tfrac{p_{\ell,t,k}-p_{\ell,t-1,k}}{\Delta t}+c_1\tfrac{f_{\ell,t,k+1}-f_{\ell,t,k}}{\Delta x}=0,\quad
+\tfrac{f_{\ell,t,k}-f_{\ell,t-1,k}}{\Delta t}=-c_2\tfrac{p_{\ell,t,k+1}-p_{\ell,t,k}}{\Delta x}-c_3\tfrac{f_{\ell,t,k}|f_{\ell,t,k}|}{p_{\ell,t,k}} &&\text{(pipes)}\\
+& \textstyle\sum_{\ell\to j} f^{\text{out}}_{\ell,t}-\sum_{j\to\ell} f^{\text{in}}_{\ell,t}+s_{j,t}=d_{j,t},\qquad p^{\text{in}}_{\ell,t}=\theta_{j,t},\ p^{\text{out}}_{\ell,t}=\theta_{j',t} &&\text{(junctions)}\\
+& p^{\text{out}}_{c,t}=\eta_{c,t}\,p^{\text{in}}_{c,t},\quad P_{c,t}=c_pT f_{c,t}\big(\eta_{c,t}^{(\gamma-1)/\gamma}-1\big),\quad 1\le\eta_{c,t}\le\overline\eta &&\text{(compressors)}\\
+& m_{\ell,t}=\tfrac{A}{c^2}\textstyle\sum_k p_{\ell,t,k}\Delta x,\quad \sum_\ell m_{\ell,T}\ge\sum_\ell m_{\ell,1},\qquad \underline p\le p\le\overline p &&\text{(line pack, limits)}
+\end{aligned}\]</div><p class="muted">13 pipelines with 6 points each, 12 compressors, 26 junctions and 24 hourly periods: a nonlinear program whose graph is built in this chapter.</p>
+</div>
+
     <div class="prose">
       <p>Each dot is an optinode, each line a linking constraint: the whole network over 24 hours, distance across and time down. Hover a node to see its contents.</p>
     </div>
@@ -1883,6 +1934,18 @@ end</pre>
 <section class="chapter" id="quadrotor" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 17 · Applications</div><h2 class="ch-title">Quadrotor: Schwarz in time</h2></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#structures">2 · Structures as graphs</a> <a href="#locality">7 · Parametric Sensitivity</a> <a href="#schwarz">12 · Overlapping Schwarz</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: quadrotor tracking (after Na, Shin, Anitescu &amp; Zavala 2022)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>stages \(t=0,\dots,N\) (\(N=80\), \(\Delta t=0.1\) s)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(Q=\mathrm{diag}(1,0,1,0,1,0,1,1,1)\), \(R=0.1\,I\), \(Q_N=Q/\Delta t\)</li><li>\(x^{\text{ref}}_t\): figure-eight reference</li><li>\(\bar x_0\): initial state (perturbed in the animation)</li><li>\(A,B\): dynamics linearized about hover, \(g=9.8\)</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(x_t=(X,\dot X,Y,\dot Y,Z,\dot Z,\gamma,\beta,\alpha)\in\mathbb R^9\)</li><li>\(u_t=(a,\omega_X,\omega_Y,\omega_Z)\in\mathbb R^4\): thrust and body rates</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\min\ & \sum_{t=0}^{N-1}\tfrac12\|x_t-x^{\text{ref}}_t\|_Q^2+\tfrac12\|u_t\|_R^2\;+\;\tfrac12\|x_N-x^{\text{ref}}_N\|^2_{Q_N}\\
+\text{s.t. }& x_{t+1}=A\,x_t+B\,u_t,\qquad x_0=\bar x_0,\qquad A=I+\Delta t\,A_c,\ \ B=\Delta t\,B_c\\
+& \ddot X=g\,\beta,\quad \ddot Y=-g\,\gamma,\quad \ddot Z=a,\quad \dot\gamma=\omega_X,\ \dot\beta=\omega_Y,\ \dot\alpha=\omega_Z \quad\text{(linearized dynamics)}
+\end{aligned}\]</div><p class="muted">The paper solves the nonlinear model (thrust times trigonometric terms in the angles) over 24,000 steps; here it is linearized about hover so that each solve is an exact Riccati recursion in the browser.</p>
+</div>
+
 <div class="prose">
   <p>The quadrotor of Na, Shin, Anitescu &amp; Zavala (2022): 9 states (position, velocity, three angles), 4 inputs (thrust and three body rates), tracking a sinusoidal reference with Q = diag(1, 0, 1, 0, 1, 0, 1, 1, 1) and R = 0.1·I. As an OptiGraph, each time step is a node and the dynamics are edges between consecutive steps: a chain. Here the model is linearized about hover with 80 steps of 0.1 s, so every solve is an exact Riccati recursion in your browser; the paper solves the nonlinear model over 24,000 steps.</p>
 </div>
@@ -1947,6 +2010,21 @@ expanded = [expand(g, w, ω) for w in windows]</code></pre></div>
 <section class="chapter" id="datacenters" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 18 · Applications</div><h2 class="ch-title">Data centers and virtual links</h2><p class="ch-sub">Data centers, batteries and virtual links</p></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#structures">2 · Structures as graphs</a> <a href="#locality">7 · Parametric Sensitivity</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/18-datacenters.ipynb" target="_blank" rel="noopener">18-datacenters.ipynb</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: market clearing with a battery and virtual links (after Zhang et al. 2020; Zhang &amp; Zavala 2022)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>buses \(b\) (wind hub, city A, city B); hours \(t=1,\dots,24\)</li><li>generators \(i\), lines \(\ell=(b,b')\), data centers \(k\in\{1,2\}\)</li><li>delays \(l=1,\dots,4\) h</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(c_i\): generator cost; \(\overline p_{i,t}\): capacity (wind profile); \(c^{\text{shed}}=1000\)</li><li>\(d_{b,t}\): city load; \(D_{k,t}\): data-center load; \(\overline S_k\): servers</li><li>\(\overline f_\ell\): line limits; battery \(P=20\) MW, \(E=80\) MWh, \(\eta=0.95\)</li><li>\(\phi=0.3\): share of load that may shift; \(c^s, c^t\): shifting costs</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(p_{i,t}\): generation; \(f_{\ell,t}\): flow; \(\sigma_{b,t}\): shed load</li><li>\(q^{\text{ch}}_t, q^{\text{dis}}_t, e_t\): battery charge, discharge, energy</li><li>\(v^{s}_{k\to m,t}\): load moved between data centers (spatial virtual link)</li><li>\(v^{t}_{k,t,l}\): load delayed \(l\) hours (temporal virtual link)</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\min\ & \sum_t\Big(\sum_i c_i p_{i,t}+c^{\text{shed}}\sum_b\sigma_{b,t}+c^s\sum v^s_{\cdot,t}+c^t\sum_{k,l} l\,v^t_{k,t,l}\Big)\\
+\text{s.t. }& \textstyle\sum_{i@b}p_{i,t}+\sum_{\ell\to b}f_{\ell,t}-\sum_{b\to\ell}f_{\ell,t}+q^{\text{dis}}_t-q^{\text{ch}}_t+\sigma_{b,t}=d_{b,t}+L_{b,t} &&\text{(balance; prices = duals)}\\
+& L_{b,t}=D_{k,t}-\textstyle\sum_m v^s_{k\to m,t}+\sum_m v^s_{m\to k,t}-\sum_l v^t_{k,t,l}+\sum_l v^t_{k,t-l,l}\le\overline S_k &&\text{(data center }k\text{ at bus }b)\\
+& 0\le v^s_{k\to m,t}\le\phi D_{k,t},\quad \textstyle\sum_l v^t_{k,t,l}\le\phi D_{k,t} &&\text{(virtual links)}\\
+& e_t=e_{t-1}+\eta q^{\text{ch}}_t-q^{\text{dis}}_t/\eta,\quad 0\le e_t\le E,\ \ 0\le q\le P,\ \ e_{24}\ge E/2 &&\text{(battery)}\\
+& 0\le p_{i,t}\le\overline p_{i,t},\qquad |f_{\ell,t}|\le\overline f_\ell &&\text{(limits)}
+\end{aligned}\]</div><p class="muted">Prices are the duals of the balance rows. A virtual link carries no power: it relaxes where and when the data-center load must be served.</p>
+</div>
+
 <div class="prose">
   <p>A data center can run a job here or in another city, now or a few hours later. Zhang, Roald, Chien, Birge &amp; Zavala (2020) modeled this as <b>virtual links</b>: edges that move <i>load</i>, not power, across space and time. In a market they act like transmission lines and batteries, and Zhang &amp; Zavala (2022) pay them the same way: by the difference in nodal prices at their two ends.</p>
 </div>
@@ -2024,17 +2102,30 @@ end
 <section class="chapter" id="campus" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 19 · Applications</div><h2 class="ch-title">Campus decarbonization</h2><p class="ch-sub">Campus decarbonization pathways</p></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#hiergraphs">3 · Hierarchical graphs</a> <a href="#hierarchy">10 · Hierarchical decomposition</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/19-campus.ipynb" target="_blank" rel="noopener">19-campus.ipynb</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: campus technology pathway (graph after Lopez, Ma &amp; Zavala 2024; multi-period LP illustrative)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>periods \(t=1,\dots,6\) (2025 to 2050, 5 years each)</li><li>technologies \(k\) (grid, wind contract, CHP, boiler, heat pump, electric boiler, chiller, solar)</li><li>products \(q\in\{\text{electricity, heat, cooling}\}\)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(d_q\): yearly demand; \(\gamma_{k,q}\): conversion ratios</li><li>\(c_{k,t}\): operating cost; \(e_{k,t}\): emission factor (grid decarbonizing)</li><li>\(\pi\): carbon price; \(\beta_{k,t}\): build cost; \(\kappa_k\): output per MW</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(x_{k,t}\): output of technology \(k\)</li><li>\(K_{k,t}\): installed capacity; \(B_{k,t}\): new builds</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\min\ & \sum_t 5\sum_k\big(c_{k,t}+\pi\,e_{k,t}\big)x_{k,t}+\sum_{k,t}\beta_{k,t}B_{k,t}\\
+\text{s.t. }& \textstyle\sum_k\gamma_{k,q}\,x_{k,t}\ge d_q &&\text{(product balances)}\\
+& x_{k,t}\le\kappa_k K_{k,t},\qquad K_{k,t}=K_{k,t-1}+B_{k,t},\qquad x,K,B\ge0 &&\text{(capacity, carried over in time)}
+\end{aligned}\]</div>
+</div>
+
 <div class="prose">
   <p>Lopez, Ma &amp; Zavala (2024) plan the decarbonization of a prototypical campus inspired by UW&ndash;Madison: 48,000 students, 24,000 staff, about 500,000 t of CO<sub>2</sub> a year, and yearly demands of 400,000 MWh of electricity, 1 million t of steam, 24 million t of chilled water and 6 million km of travel. Existing assets are grid power (560 kg CO<sub>2</sub>/MWh), a 150 MW gas CHP plant, gas steam generators, chillers and a gasoline fleet. Candidates include solar, wind, electrolysis, hydrogen fuel cells and CHP, hydrogen steam generators, and hybrid, electric and hydrogen vehicles.</p>
   <p><b>The graph.</b> Products (gas, electricity, steam, hydrogen, CO<sub>2</sub>, distance) are nodes, each with a balance. A technology \(k\) converts products in fixed ratios \(\gamma_{k,q}\) (negative for inputs, positive for outputs), so it joins every product it touches. Suppliers and consumers attach to products with bids. CO<sub>2</sub> is a product whose consumer bids negatively: that bid is the carbon tax. The operating model is an LP; the investment model adds binary technology choices and a budget.</p>
   <p><b>What they found.</b> Up to 45 USD/t the pathway is unchanged and gas CHP runs heavily. From 45 to 130 USD/t, CO<sub>2</sub> drops 77%; steam still comes from gas. Above 130 USD/t, emissions reach zero through solar, electrolysis and hydrogen fuel-cell CHP, at a utility cost 55% above the no-tax case. Budgets below about 80 million USD barely move the pathway. Duals price intermediate products, such as hydrogen at 0.97 USD/kg in the solar pathways.</p>
 </div>
 
-<div class="step-head"><h3>The pathway graph, and its copies in time</h3></div>
+<div class="step-head"><h3>The pathway graph</h3></div>
 <div class="panel" id="cp-graph-panel">
-  <svg id="cp-graph" viewBox="0 0 920 380" role="img" aria-label="Product-technology graph of one planning period, with products as circles, technologies as boxes, and the six periods linked by capacity edges"></svg>
+  <div class="toolbar"><div class="ctl"><span class="ctl-label">Year</span><div class="seg" role="group" aria-label="Year shown" id="cp-year"><button type="button" data-v="0" aria-pressed="false">2025</button><button type="button" data-v="5" aria-pressed="true">2050</button></div></div><span class="hint">widths follow the carbon price set below</span></div>
+  <svg id="cp-graph" viewBox="0 0 920 350" role="img" aria-label="Acyclic graph from resources through technologies and products to campus demand, with edge widths showing energy flows"></svg>
   <div class="legend" id="cp-graph-legend"></div>
-  <p class="caption">One period of the illustrative model below, a reduced version of the paper's graph (no hydrogen or transport). The paper's model is a single year. Adding time copies the graph per period; new capacity \(K\) carries over, so the copies form a chain.</p>
+  <p class="caption">The product&ndash;technology graph laid out as an acyclic graph, left to right: resources feed technologies, technologies make products, electricity feeds the electric technologies, and products meet campus demand. CO<sub>2</sub> is a product too, emitted by gas and grid power. Edge widths are the optimal flows in the chosen year (an illustrative reduced version of the paper's graph: no hydrogen or transport).</p>
 </div>
 <div class="prose">
   <p><b>As an OptiGraph,</b> the roles flip, as in <a href="#bipartite">Bipartite graphs and OptiGraphs</a>. Each (period, technology) is a node holding output \(x_{k,t}\), and for new technologies capacity \(K_{k,t}\) and builds \(B_{k,t}\). Each product balance is a link constraint over the technologies that touch it, so the paper's product nodes become hyperedges. The nodes of a period form a subgraph, and capacity carry-over links one period's subgraph to the next:</p>
@@ -2047,7 +2138,6 @@ end
 <div class="panel" id="cp-run">
   <div class="toolbar">
     <div class="ctl"><span class="ctl-label">Carbon price</span><input type="range" id="cp-price" min="0" max="300" step="10" value="120" aria-label="Carbon price in USD per tonne"><span class="hint" id="cp-price-v">$120/t</span></div>
-    <button type="button" class="btn" id="cp-play">Pause</button>
     <div class="ctl"><span class="ctl-label">Grid emissions</span><div class="seg" role="group" aria-label="Grid emission trajectory" id="cp-grid">
       <button type="button" data-v="fast" aria-pressed="true">560 &rarr; 50 kg/MWh</button><button type="button" data-v="slow" aria-pressed="false">560 &rarr; 360</button></div></div>
     <div class="ctl"><span class="ctl-label">Heat pump and solar cost</span><div class="seg" role="group" aria-label="Technology cost scenario" id="cp-cost">
@@ -2099,6 +2189,19 @@ set_to_node_objectives(g); set_optimizer(g, HiGHS.Optimizer); optimize!(g)</code
 <section class="chapter" id="plastic" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 20 · Applications</div><h2 class="ch-title">National plastics: resolutions</h2><p class="ch-sub">A national supply chain at many resolutions</p></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#network">6 · A network: supply chain</a> <a href="#aggtheory">8 · Graph aggregation and bounds</a> <a href="#bounds">11 · Bounds by coarsening</a><span class="cl-k">Used in</span> <a href="#plastic-solve">21 · National plastics: county solutions</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/20-plastic.ipynb" target="_blank" rel="noopener">20-plastic.ipynb</a></div>
+<div class="thm app-form"><b class="lbl">Formulation: national plastic waste supply chain (Erickson et al. 2024)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>regions \(r\) (3,108 counties, or aggregated regions); arcs \(a=(r,r')\) between neighbors</li><li>products \(p\) (16; 4 shippable); technologies \(\tau\) (6) at scales \(\sigma\in\{1,2\}\)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(\overline S_r\): recyclables available; \(\overline D_{r,p}\): demand; \(\beta_p, \beta^s\): bids</li><li>\(\gamma_{\tau,p}\): yields; \(\kappa_{\tau,\sigma}\): plant size; \(N_{r,\tau}\): candidate sites</li><li>\(c_\tau\): operating cost; \(C_{\tau,\sigma}\): capital cost; AF = 0.117; budget \(\overline B\)</li><li>\(\delta_a\): arc length; \(c^v_p, c^f_p\): transport costs</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(s_r\): recyclables collected; \(y_{r,p}\): product sold</li><li>\(\xi_{r,\tau}\): reference product processed by \(\tau\)</li><li>\(z_{r,\tau,\sigma}\in\{0,\dots,N_{r,\tau}\}\): plants built</li><li>\(f_{a,p}\ge0\): shipments</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\max\ & \sum_r\Big(\sum_p\beta_p y_{r,p}-\beta^s s_r-\sum_\tau c_\tau\xi_{r,\tau}-\mathrm{AF}\sum_{\tau,\sigma}C_{\tau,\sigma}z_{r,\tau,\sigma}\Big)-\sum_{a,p}\big(c^v_p\delta_a+c^f_p\big)f_{a,p}\\
+\text{s.t. }& [p{=}1]\,s_r+\textstyle\sum_\tau\gamma_{\tau,p}\xi_{r,\tau}-y_{r,p}+\sum_{a\to r}f_{a,p}-\sum_{r\to a}f_{a,p}=0 &&\text{(balance of } r,p)\\
+& \xi_{r,\tau}\le\textstyle\sum_\sigma\kappa_{\tau,\sigma}z_{r,\tau,\sigma},\qquad \sum_{r,\tau,\sigma}C_{\tau,\sigma}z_{r,\tau,\sigma}\le\overline B &&\text{(capacity, budget)}\\
+& 0\le s_r\le\overline S_r,\quad 0\le y_{r,p}\le\overline D_{r,p},\quad z_{r,\tau,\sigma}\in\mathbb Z_+ &&\text{(bounds)}
+\end{aligned}\]</div><p class="muted">At county level: 8,020 integer site decisions in 182,092 variables. Coarser models sum the data of each region; with every \(z\) fixed it is an LP.</p>
+</div>
+
 <div class="prose">
   <p>Erickson et al. (2024) designed a national plastic upcycling infrastructure for the contiguous United States: county recyclables go through material recovery (MRF) and plastic reclaiming facilities (PRF) to pyrolysis, steam crackers and LDPE and PP plants. The model picks plant sites and scales (two per site) and ships four intermediate products between neighboring counties to maximize welfare: product value minus operating, transport and annualized capital cost.</p>
   <p>At county resolution: 3,108 locations, 18,328 directed arcs, 4,010 candidate sites and 8,020 binary decisions in one mixed-integer program. In the OptiGraph each location is an optinode and each arc and product a transport optinode; aggregating the graph gives the model at any resolution.</p>
@@ -2233,6 +2336,19 @@ set_to_node_objectives(g); set_optimizer(g, HiGHS.Optimizer); optimize!(g)</code
 <section class="chapter" id="plastic-solve" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 21 · Applications</div><h2 class="ch-title">National plastics: county solutions</h2><p class="ch-sub">Solving the county model with coarse graphs</p></div>
 <div class="ch-links"><span class="cl-k">Builds on</span> <a href="#plastic">20 · National plastics: resolutions</a> <a href="#bounds">11 · Bounds by coarsening</a> <a href="#aggtheory">8 · Graph aggregation and bounds</a> <a href="#locality">7 · Parametric Sensitivity</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/21-plastic-solve.ipynb" target="_blank" rel="noopener">21-plastic-solve.ipynb</a></div>
+<div class="thm app-form"><b class="lbl">Formulation (same model as the previous chapter): national plastic waste supply chain (Erickson et al. 2024)</b>
+  <div class="af-grid"><div><span class="af-k">Sets and indices</span><ul><li>regions \(r\) (3,108 counties, or aggregated regions); arcs \(a=(r,r')\) between neighbors</li><li>products \(p\) (16; 4 shippable); technologies \(\tau\) (6) at scales \(\sigma\in\{1,2\}\)</li></ul></div>
+  <div><span class="af-k">Parameters</span><ul><li>\(\overline S_r\): recyclables available; \(\overline D_{r,p}\): demand; \(\beta_p, \beta^s\): bids</li><li>\(\gamma_{\tau,p}\): yields; \(\kappa_{\tau,\sigma}\): plant size; \(N_{r,\tau}\): candidate sites</li><li>\(c_\tau\): operating cost; \(C_{\tau,\sigma}\): capital cost; AF = 0.117; budget \(\overline B\)</li><li>\(\delta_a\): arc length; \(c^v_p, c^f_p\): transport costs</li></ul></div>
+  <div><span class="af-k">Decision variables</span><ul><li>\(s_r\): recyclables collected; \(y_{r,p}\): product sold</li><li>\(\xi_{r,\tau}\): reference product processed by \(\tau\)</li><li>\(z_{r,\tau,\sigma}\in\{0,\dots,N_{r,\tau}\}\): plants built</li><li>\(f_{a,p}\ge0\): shipments</li></ul></div></div>
+  <span class="af-k">Objective and constraints</span>
+  <div class="st-eq">\[\begin{aligned}
+\max\ & \sum_r\Big(\sum_p\beta_p y_{r,p}-\beta^s s_r-\sum_\tau c_\tau\xi_{r,\tau}-\mathrm{AF}\sum_{\tau,\sigma}C_{\tau,\sigma}z_{r,\tau,\sigma}\Big)-\sum_{a,p}\big(c^v_p\delta_a+c^f_p\big)f_{a,p}\\
+\text{s.t. }& [p{=}1]\,s_r+\textstyle\sum_\tau\gamma_{\tau,p}\xi_{r,\tau}-y_{r,p}+\sum_{a\to r}f_{a,p}-\sum_{r\to a}f_{a,p}=0 &&\text{(balance of } r,p)\\
+& \xi_{r,\tau}\le\textstyle\sum_\sigma\kappa_{\tau,\sigma}z_{r,\tau,\sigma},\qquad \sum_{r,\tau,\sigma}C_{\tau,\sigma}z_{r,\tau,\sigma}\le\overline B &&\text{(capacity, budget)}\\
+& 0\le s_r\le\overline S_r,\quad 0\le y_{r,p}\le\overline D_{r,p},\quad z_{r,\tau,\sigma}\in\mathbb Z_+ &&\text{(bounds)}
+\end{aligned}\]</div><p class="muted">At county level: 8,020 integer site decisions in 182,092 variables. Coarser models sum the data of each region; with every \(z\) fixed it is an LP.</p>
+</div>
+
 <div class="prose"><p>Here the coarse graphs attack the hardest model: 3,108 counties, which HiGHS cannot close in 30 minutes. A coarse solution serves as a cut and a warm start, its plants can be pushed down to counties and refined at full resolution, and graph sampling and branch-and-price add bounds.</p></div>
 <div class="step-head"><h3>Using the coarse solution to solve the fine model faster</h3></div>
 <div class="prose">
@@ -4040,7 +4156,7 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
       if (c > 1) g += `<text x="${(pos[a][0] + pos[b][0]) / 2}" y="${(pos[a][1] + pos[b][1]) / 2 - 5}" text-anchor="middle" font-size="10" fill="var(--ink)">${c} links</text>`;
     });
     st.nodes.forEach((n, i) => {
-      g += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="20" fill="${PAL[comp[i] % PAL.length]}" stroke="var(--surface)" stroke-width="2"/>`;
+      g += `<circle data-i="${i}" cx="${pos[i][0]}" cy="${pos[i][1]}" r="20" fill="${PAL[comp[i] % PAL.length]}" stroke="var(--surface)" stroke-width="2"/>`;
       g += `<text x="${pos[i][0]}" y="${pos[i][1] + 4}" text-anchor="middle" font-size="10.5" fill="var(--surface)" font-weight="500"></text>`;
     });
     if (!N) g += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="12" fill="var(--muted)">Add a node to start</text>`;
@@ -4064,6 +4180,32 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     let x = L0;
     st.nodes.forEach((n, i) => { const w = varsOf(n).length * cw; if (w) m += `<rect x="${x}" y="${T0}" width="${w}" height="${Math.max(rows.length, 1) * rh}" fill="none" stroke="var(--rule)"/>`; x += w; });
     $("pg-matrix").innerHTML = m || `<text x="210" y="110" text-anchor="middle" font-size="12" fill="var(--muted)">No constraints yet</text>`;
+    // algebra: the same problem, written out (names are sanitized to letters, digits and _)
+    const tx = t => t.replace(/_/g, "\\_");
+    const vx = (n, v) => `${tx(v)}^{\\mathrm{${tx(n.name)}}}`;
+    const args = n => varsOf(n).map(v => vx(n, v)).join(",\\,");
+    let A = "";
+    if (!N) A = `<p class="caption">Add a node to see its formulation.</p>`;
+    else {
+      A += `<div class="lab">Objective</div><div class="r">\\(\\min\\ ${st.nodes.map(n => `f_{\\mathrm{${tx(n.name)}}}(${args(n)})`).join(" + ")}\\)</div>`;
+      A += `<div class="lab">Local constraints (inside each node)</div>`;
+      st.nodes.forEach((n, i) => {
+        const body = !varsOf(n).length ? `\\text{no variables}` : n.ncons ? `g_{\\mathrm{${tx(n.name)}},j}(${args(n)}) \\le 0,\\ \\ j = 1${n.ncons > 1 ? `,\\dots,${n.ncons}` : ""}` : `\\text{no local constraints}`;
+        A += `<div class="r" data-i="${i}" style="border-left-color:${PAL[comp[i] % PAL.length]}">\\(${body}\\)</div>`;
+      });
+      A += `<div class="lab">Linking constraints (the edges)</div>`;
+      if (!links.length) A += `<div class="r">\\(\\text{none: every node is its own block}\\)</div>`;
+      links.forEach(l => { const a = st.nodes[at.get(l.a)], b = st.nodes[at.get(l.b)];
+        A += `<div class="r" data-a="${at.get(l.a)}" data-b="${at.get(l.b)}" style="border-left-color:var(--cut)">\\(${vx(a, l.va)} = ${vx(b, l.vb)}\\)</div>`; });
+    }
+    const alg = $("pg-alg"); alg.innerHTML = A;
+    const tsAlg = (k = 0) => { if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([alg]).catch(() => {}); else if (k < 80) setTimeout(() => tsAlg(k + 1), 250); };
+    tsAlg();
+    // hover: a node or a row lights up its counterpart
+    const lit = idx => { alg.querySelectorAll(".r").forEach(r => r.classList.toggle("on", idx.some(i => r.dataset.i == i || r.dataset.a == i || r.dataset.b == i)));
+                         $("pg-graph").querySelectorAll("circle").forEach(c => c.classList.toggle("on", idx.includes(+c.dataset.i))); };
+    alg.querySelectorAll(".r").forEach(r => { r.addEventListener("mouseenter", () => lit([r.dataset.i, r.dataset.a, r.dataset.b].filter(x => x !== undefined).map(Number))); r.addEventListener("mouseleave", () => lit([])); });
+    $("pg-graph").querySelectorAll("circle").forEach(c => { c.addEventListener("mouseenter", () => lit([+c.dataset.i])); c.addEventListener("mouseleave", () => lit([])); });
     renderCode(links);
   }
   let codeMode = "plasmo";
@@ -5655,6 +5797,15 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   const get = o => (cache[key(o)] = cache[key(o)] || analyze(o));
   const fmt = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
+
+  // small icons, 20 x 20: wind turbine, city, data center (server rack), battery
+  const ICONS = (ink, bc) => ({
+    wind: `<g fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"><line x1="10" y1="9" x2="10" y2="20"/><line x1="10" y1="9" x2="10" y2="1.5"/><line x1="10" y1="9" x2="3.5" y2="12.8"/><line x1="10" y1="9" x2="16.5" y2="12.8"/></g><circle cx="10" cy="9" r="1.6" fill="${ink}"/>`,
+    city: `<g fill="none" stroke="${ink}" stroke-width="1.4"><rect x="1.5" y="8" width="6" height="12"/><rect x="8.5" y="3" width="6" height="17"/><rect x="15" y="11" width="4" height="9"/></g><g fill="${ink}"><rect x="3.3" y="10.5" width="1.4" height="1.4"/><rect x="10.3" y="6" width="1.4" height="1.4"/><rect x="10.3" y="10" width="1.4" height="1.4"/><rect x="10.3" y="14" width="1.4" height="1.4"/></g>`,
+    dc: `<g fill="none" stroke="${css("--accent")}" stroke-width="1.4"><rect x="3" y="1.5" width="14" height="5.2" rx="1"/><rect x="3" y="7.4" width="14" height="5.2" rx="1"/><rect x="3" y="13.3" width="14" height="5.2" rx="1"/></g><g fill="${css("--accent")}"><circle cx="6" cy="4.1" r="0.9"/><circle cx="6" cy="10" r="0.9"/><circle cx="6" cy="15.9" r="0.9"/></g>`,
+    bat: `<g fill="none" stroke="${css("--st1")}" stroke-width="1.5"><rect x="1.5" y="5" width="15" height="10" rx="1.5"/><line x1="18" y1="8" x2="18" y2="12"/></g><g fill="${css("--st1")}"><rect x="3.5" y="7" width="3" height="6"/><rect x="7.5" y="7" width="3" height="6"/></g>`,
+  });
+  const iconSpan = g => `<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-3px;margin-right:3px" aria-hidden="true">${g}</svg>`;
   // ---------------- space-time graph (schematic: 3 buses x 6 hours)
   function drawGraph() {
     const X = h => 130 + h * 92, Y = [250, 70, 160];   // rows: A top, B middle, wind bottom
@@ -5674,9 +5825,13 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     [[0, 2], [2, 4], [3, 4]].forEach(([a, b]) => { h += arc(a, b, Y[2] + 12, false); });
     for (let t = 0; t < 6; t++) for (let b = 0; b < 3; b++)
       h += `<circle cx="${X(t)}" cy="${Y[b]}" r="11" fill="${surf}" stroke="${bc[b]}" stroke-width="2.4"><title>${BUSN[b]}, hour ${t + 1}</title></circle>`;
-    const lab = ["Wind hub", "City A · DC1 · battery", "City B · DC2"];
-    [1, 2, 0].forEach(b => { h += `<text x="12" y="${Y[b] + 4}" font-size="11" fill="${ink}">${lab[b].split(" · ")[0]}</text>`;
-      const rest = lab[b].split(" · ").slice(1).join(" · "); if (rest) h += `<text x="12" y="${Y[b] + 18}" font-size="10" fill="${muted}">${rest}</text>`; });
+    // row labels with icons: what sits at each bus
+    const ic = ICONS(ink, bc);
+    const rows = [[0, "Wind hub", [ic.wind]], [1, "City A", [ic.city, ic.dc, ic.bat]], [2, "City B", [ic.city, ic.dc]]];
+    rows.forEach(([b, name, icons]) => {
+      icons.forEach((g, k) => { h += `<g transform="translate(${6 + 22 * k},${Y[b] - 22})">${g}</g>`; });
+      h += `<text x="6" y="${Y[b] + 16}" font-size="10.5" font-weight="600" fill="${ink}">${name}</text>`;
+    });
     for (let t = 0; t < 6; t++) h += `<text x="${X(t)}" y="290" text-anchor="middle" font-size="10" fill="${muted}">hour ${t + 1}</text>`;
     $("dcx-graph").innerHTML = h;
   }
@@ -5706,7 +5861,8 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
       h += `<path d="${stepPath(R.served[k], f.xs, f.ys)}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
       h += `<text x="${420 - m.r - 2}" y="${f.ys(DATA.dcCap[k]) - 4}" text-anchor="end" font-size="10" fill="${col}">DC${k + 1} servers</text>`; });
     $("dcx-load").innerHTML = h;
-    $("dcx-leg").innerHTML = [0, 1, 2].map(b => `<span><span class="line" style="border-top:2px ${b ? "solid" : "dashed"} ${bc[b]}"></span>${BUSN[b]}${b ? ` · DC${b}` : ""}</span>`).join("");
+    { const ic = ICONS(css("--ink"), bc);
+      $("dcx-leg").innerHTML = [0, 1, 2].map(b => `<span><span class="line" style="border-top:2px ${b ? "solid" : "dashed"} ${bc[b]}"></span>${b ? iconSpan(ic.city) + iconSpan(ic.dc) : iconSpan(ic.wind)}${BUSN[b]}${b ? ` · DC${b}` : ""}${b === 1 ? " · " + iconSpan(ic.bat) + "battery" : ""}</span>`).join(""); }
     const row = (lbl, a, b, d = 0) => `<tr><td>${lbl}</td><td>${a == null ? "" : fmt(a, d)}</td><td>${b == null ? "" : fmt(b, d)}</td></tr>`;
     const earn0 = R0.earnS + R0.earnT, earn = R.earnS + R.earnT;
     $("dcx-table").innerHTML = `<tr><th></th><th>No battery, no virtual links</th><th>Current choice</th></tr>` +
@@ -5859,49 +6015,48 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   const fmt = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 10.5}" text-anchor="${o.a || "middle"}" fill="${o.c || css("--muted")}"${o.w ? ` font-weight="${o.w}"` : ""}${o.halo ? ` paint-order="stroke" stroke="${css("--surface")}" stroke-width="3"` : ""}>${s}</text>`;
   // ---------- graph figure
-  function drawGraph() {
-    const ink = css("--ink"), muted = css("--muted"), rule = css("--rule"), surf = css("--surface"), acc = css("--accent"), cut = css("--cut"), n1 = css("--n1");
-    const P = { NG: [160, 80], E: [410, 230], H: [650, 110], C: [650, 320], CO2: [410, 40] };
-    const K = { CHP: [285, 50], Boiler: [285, 140], Solar: [285, 330], "Heat pump": [530, 160], "E-boiler": [530, 240], Chiller: [530, 320] };
-    const S = { "gas market": [58, 80], grid: [58, 190], "wind contract": [58, 250], "heat 700": [748, 110], "cooling 220": [748, 320], "electricity 400": [410, 345], "carbon price π": [530, 40] };
-    const bw = 88, bh = 30;
-    const ends = (a, b, ra, rb) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-      const cl = (p, r, s) => { if (r.box) { const tx = Math.abs(dx) > 1e-9 ? (bw / 2) / Math.abs(dx) : 1e9, ty = Math.abs(dy) > 1e-9 ? (bh / 2) / Math.abs(dy) : 1e9; const f = Math.min(tx, ty); return [p[0] + s * dx * f, p[1] + s * dy * f]; } return [p[0] + s * dx / L * r.r, p[1] + s * dy / L * r.r]; };
-      return [cl(a, ra, 1), cl(b, rb, -1)]; };
-    const C = { r: 21 }, B = { box: true };
-    const pos = n => P[n] || K[n] || S[n], shape = n => P[n] ? C : B;
-    let h = `<defs><marker id="cp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>`;
-    h += `<rect x="6" y="8" width="796" height="364" rx="10" fill="none" stroke="${rule}" stroke-dasharray="4 4"/>` + T(14, 24, "period t = 2025", { a: "start", fs: 10 });
-    const edge = (a, b, col, o = {}) => { const [p, q] = ends(pos(a), pos(b), shape(a), shape(b));
-      h += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ""} marker-end="url(#cp-arr)"/>`;
-      if (o.lbl) h += T((p[0] + q[0]) / 2 + (o.dx || 0), (p[1] + q[1]) / 2 + (o.dy || -4), o.lbl, { fs: 9.5, c: col }); };
-    // inputs (muted), outputs (accent), emissions (cut); suppliers and consumers are pills
-    edge("gas market", "NG", muted); edge("grid", "E", muted); edge("wind contract", "E", muted);
-    edge("NG", "CHP", muted, { lbl: "−1" }); edge("NG", "Boiler", muted, { lbl: "−1", dy: 12 });
-    edge("CHP", "E", acc, { lbl: "+0.33", dx: 16 }); edge("CHP", "H", acc, { lbl: "+0.45", dx: 70, dy: 2 }); edge("Boiler", "H", acc, { lbl: "+0.85", dx: 90, dy: 18 });
-    edge("Solar", "E", acc);
-    edge("E", "Heat pump", muted, { lbl: "−1", dx: -6 }); edge("E", "E-boiler", muted); edge("E", "Chiller", muted);
-    edge("Heat pump", "H", acc, { lbl: "+3", dx: 10, dy: 6 }); edge("E-boiler", "H", acc); edge("Chiller", "C", acc, { lbl: "+5" });
-    edge("H", "heat 700", muted); edge("C", "cooling 220", muted); edge("E", "electricity 400", muted);
-    edge("CHP", "CO2", cut, { dash: "4 3" }); edge("Boiler", "CO2", cut, { dash: "4 3" }); edge("CO2", "carbon price π", cut);
-    Object.entries(P).forEach(([k, [x, y]]) => { h += `<circle cx="${x}" cy="${y}" r="21" fill="${surf}" stroke="${k === "CO2" ? cut : ink}" stroke-width="1.6"/>` + T(x, y + 4, k === "CO2" ? "CO₂" : k, { c: ink, w: 600, fs: 11 }); });
-    Object.entries(K).forEach(([k, [x, y]]) => { const nw = k === "Solar" || k === "Heat pump" || k === "E-boiler";
-      h += `<rect x="${x - bw / 2}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="4" fill="${surf}" stroke="${nw ? n1 : ink}" stroke-width="${nw ? 2.2 : 1.4}"/>` + T(x, y + 4, k, { c: ink, fs: 10.5 }); });
-    Object.entries(S).forEach(([k, [x, y]]) => { const w = 8 + 5.6 * k.length;
-      h += `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="10" fill="${surf}" stroke="${rule}"/>` + T(x, y + 3.5, k, { fs: 9.5 }); });
-    h += T(58, 210, "emits 560 → 50 kg/MWh", { fs: 8.5 }) + T(285, 360, "≤ 100 MW of land", { fs: 8.5 });
-    // time chain: one subgraph per period, capacity links between consecutive periods
-    const cx = 862, bw2 = 84, bh2 = 30;
-    h += T(cx, 22, "time graph", { fs: 10, c: ink, w: 600 });
-    YEARS.forEach((yr, i) => { const y = 38 + i * 56;
-      h += `<rect x="${cx - bw2 / 2}" y="${y}" width="${bw2}" height="${bh2}" rx="6" fill="${surf}" stroke="${i ? ink : acc}" stroke-width="${i ? 1.3 : 2.4}"/>` + T(cx, y + 19, yr, { c: ink, fs: 10.5 });
-      if (i) h += `<line x1="${cx}" y1="${y - 56 + bh2}" x2="${cx}" y2="${y}" stroke="${n1}" stroke-width="2" stroke-dasharray="5 3"/>` + T(cx + 6, y - 10, "K", { a: "start", fs: 9.5, c: n1 }); });
-    h += `<line x1="802" y1="53" x2="${cx - bw2 / 2}" y2="53" stroke="${acc}" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+  let YEAR = NT - 1;
+  function drawGraph(r) {
+    if (!r) return;
+    const t = YEAR, ink = css("--ink"), muted = css("--muted"), surf = css("--surface");
+    const C = { gas: css("--cut"), el: css("--n1"), heat: css("--st1"), cool: css("--n3"), co2: muted };
+    const ratio = ETA.chpH / ETA.chpE, X = r.x, u = unit(t, GRID);
+    const N = {   // id: [x, y, label, kind]
+      gas: [70, 70, "Natural gas", "res"], grid: [70, 165, "Grid power", "res"], wind: [70, 235, "Wind contract", "res"], sun: [70, 305, "Sun", "res"],
+      chp: [235, 70, "Gas CHP", "tech"], blr: [235, 130, "Gas boiler", "tech"], pv: [235, 305, "Solar PV", "tech"],
+      E: [400, 200, "Electricity", "prod"],
+      hp: [560, 120, "Heat pump", "tech"], eb: [560, 185, "Electric boiler", "tech"], ch: [560, 285, "Chiller", "tech"],
+      H: [730, 120, "Heat", "prod"], Cc: [730, 285, "Cooling", "prod"],
+      campus: [865, 200, "Campus demand", "dem"], co2: [400, 330, "CO₂", "co2"],
+    };
+    const E = [   // from, to, value (GWh/yr; kt CO2/yr for emissions), kind
+      ["gas", "chp", X.chp[t] / ETA.chpE, "gas"], ["gas", "blr", X.blr[t] / ETA.blr, "gas"], ["sun", "pv", X.pv[t], "el"],
+      ["grid", "E", X.g[t], "el"], ["wind", "E", X.w[t], "el"], ["pv", "E", X.pv[t], "el"], ["chp", "E", X.chp[t], "el"],
+      ["chp", "H", X.chp[t] * ratio, "heat"], ["blr", "H", X.blr[t], "heat"],
+      ["E", "hp", X.hp[t] / ETA.cop, "el"], ["E", "eb", X.eb[t] / ETA.eb, "el"], ["E", "ch", X.ch[t] / ETA.ch, "el"],
+      ["hp", "H", X.hp[t], "heat"], ["eb", "H", X.eb[t], "heat"], ["ch", "Cc", X.ch[t], "cool"],
+      ["E", "campus", DEM.E, "el"], ["H", "campus", DEM.H, "heat"], ["Cc", "campus", DEM.C, "cool"],
+      ["chp", "co2", u.chp[1] * X.chp[t], "co2"], ["blr", "co2", u.blr[1] * X.blr[t], "co2"], ["grid", "co2", u.g[1] * X.g[t], "co2"],
+    ];
+    const vmax = Math.max(...E.filter(e => e[3] !== "co2").map(e => e[2]), 1);
+    let h = "";
+    E.forEach(([a, b, v, k]) => {
+      const [x1, y1] = N[a], [x2, y2] = N[b], on = v > 0.5, mx = (x1 + x2) / 2;
+      const w = k === "co2" ? (on ? 1.5 + 3 * Math.min(1, v / 150) : 1) : (on ? 1.5 + 11 * Math.sqrt(v / vmax) : 1);
+      h += `<path d="M${x1 + 34},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 34},${y2}" fill="none" stroke="${C[k]}" stroke-width="${w.toFixed(1)}" opacity="${on ? 0.85 : 0.18}"${k === "co2" ? ' stroke-dasharray="5 4"' : ""}><title>${N[a][2]} to ${N[b][2]}: ${fmt(v)} ${k === "co2" ? "kt CO2/yr" : "GWh/yr"}</title></path>`;
+    });
+    Object.entries(N).forEach(([id, [x, y, lab, kind]]) => {
+      const box = kind === "tech" ? `<rect x="${x - 34}" y="${y - 14}" width="68" height="28" rx="6" fill="${surf}" stroke="${ink}" stroke-width="1.4"/>`
+        : kind === "prod" ? `<circle cx="${x}" cy="${y}" r="24" fill="${surf}" stroke="${ink}" stroke-width="2"/>`
+        : kind === "dem" ? `<rect x="${x - 40}" y="${y - 22}" width="80" height="44" rx="10" fill="${surf}" stroke="${css("--accent")}" stroke-width="2"/>`
+        : kind === "co2" ? `<circle cx="${x}" cy="${y}" r="16" fill="${surf}" stroke="${muted}" stroke-dasharray="3 2" stroke-width="1.6"/>`
+        : `<rect x="${x - 36}" y="${y - 13}" width="72" height="26" rx="13" fill="${surf}" stroke="${muted}" stroke-width="1.4"/>`;
+      h += box + `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="${kind === "tech" ? 9.5 : 10}" fill="${ink}"${kind === "prod" || kind === "dem" ? ' font-weight="600"' : ""}>${lab}</text>`;
+    });
+    [["resources", 70], ["technologies", 235], ["products", 400], ["technologies", 560], ["products", 730], ["demand", 865]].forEach(([l, x]) => { h += `<text x="${x}" y="18" text-anchor="middle" font-size="9.5" fill="${muted}" letter-spacing="0.06em">${l.toUpperCase()}</text>`; });
     $("cp-graph").innerHTML = h;
-    $("cp-graph-legend").innerHTML = `<span><span class="swatch" style="border:1.6px solid ${ink};background:${surf}"></span>product (balance)</span>` +
-      `<span><span class="cp-box" style="border:1.4px solid ${ink}"></span>existing technology</span><span><span class="cp-box" style="border:2px solid ${n1}"></span>candidate technology</span>` +
-      `<span><span class="line" style="border-top-color:${muted}"></span>input or supply/demand</span><span><span class="line" style="border-top-color:${acc}"></span>output, labeled by γ per unit input</span>` +
-      `<span><span class="line" style="border-top:2px dashed ${cut}"></span>CO₂</span><span><span class="line" style="border-top:2px dashed ${n1}"></span>capacity link between periods</span>`;
+    $("cp-graph-legend").innerHTML = [["gas", "gas"], ["el", "electricity"], ["heat", "heat"], ["cool", "cooling"]].map(([k, l]) => `<span><span class="line" style="border-top:3px solid ${C[k]}"></span>${l}</span>`).join("") +
+      `<span><span class="line" style="border-top:2px dashed ${C.co2}"></span>CO₂ emitted</span><span>width = energy flow in ${YEARS[t]} at $${PRICE}/t; faint = unused</span>`;
   }
   // ---------- charts
   const M = { l: 46, r: 12, t: 12, b: 28 }, W = 420, H = 260;
@@ -5952,7 +6107,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     g += `<circle cx="${xs(cur.e).toFixed(1)}" cy="${ys(cur.c).toFixed(1)}" r="6.5" fill="none" stroke="${css("--cut")}" stroke-width="2.4"/>`;
     $("cp-pareto").innerHTML = g;
   }
-  function draw() { drawGraph(); drawRun(); }
+  function draw() { drawRun(); }
   function drawRun() {
     if (!window.solver) { $("cp-read").textContent = "The solver library did not load, so this example cannot run here."; return; }
     const sw = sweep(), r = sw[PRICES.indexOf(PRICE)], r0 = sw[0];
@@ -5964,7 +6119,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     stack("cp-heat", "cp-heat-leg", [
       { name: "gas CHP", col: css("--cut"), v: r.x.chp.map(v => v * ratio) }, { name: "gas boiler", col: css("--st2"), v: r.x.blr },
       { name: "heat pump", col: css("--n2"), v: r.x.hp }, { name: "electric boiler", col: css("--n3"), v: r.x.eb }], DEM.H);
-    drawEm(r, r0); drawPareto(sw);
+    drawEm(r, r0); drawPareto(sw); drawGraph(r);
     const first = k => { const i = r.K[k].findIndex(v => v > 0.5); return i < 0 ? null : YEARS[i]; };
     const chpOff = YEARS.find((_, t) => r.x.chp[t] < 0.5), windOn = YEARS.find((_, t) => r.x.w[t] > 0.5);
     const steps = [];
@@ -5979,11 +6134,11 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
       `Points on the curve bunch together: the LP switches technologies only at threshold prices, and between thresholds a higher price changes nothing.`;
   }
   const seg = (id, fn) => $(id).addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); draw(); });
-  seg("cp-grid", v => { GRID = v; }); seg("cp-cost", v => { COSTS = v; });
+  seg("cp-grid", v => { GRID = v; }); seg("cp-cost", v => { COSTS = v; }); seg("cp-year", v => { YEAR = +v; });
   // autoplay: sweep the carbon price 0 -> 300 while the chapter is visible, 1 s pause at the end; dragging the slider pauses
   const STEP = 400, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let playing = !calm, timer = null, hold = 0;
-  const setBtn = () => { $("cp-play").textContent = playing ? "Pause" : "Play the sweep"; $("cp-read").setAttribute("aria-live", playing ? "off" : "polite"); };
+  let playing = false, timer = null, hold = 0;   // no animation in this chapter
+  const setBtn = () => { if (!$("cp-play")) return; $("cp-play").textContent = playing ? "Pause" : "Play the sweep"; $("cp-read").setAttribute("aria-live", playing ? "off" : "polite"); };
   const stopTimer = () => { clearInterval(timer); timer = null; };
   const setPrice = p => { PRICE = p; $("cp-price").value = p; $("cp-price-v").textContent = `$${PRICE}/t`; };
   function tick() {
@@ -5993,7 +6148,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
     drawRun();   // the 31 solves per scenario are cached in sweeps, so a frame only redraws
   }
   const startTimer = () => { if (!timer && playing && window.solver) timer = setInterval(tick, STEP); };
-  $("cp-play").addEventListener("click", () => { playing = !playing; setBtn(); if (playing) startTimer(); else stopTimer(); });
+  if ($("cp-play")) $("cp-play").addEventListener("click", () => { playing = !playing; setBtn(); if (playing) startTimer(); else stopTimer(); });
   setBtn();
   $("cp-price").addEventListener("input", () => { if (playing) { playing = false; stopTimer(); setBtn(); } setPrice(+$("cp-price").value); drawRun(); });
   const visible = () => !$("campus").hidden;
@@ -6291,6 +6446,18 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   const id = $("usf-map").closest("section").id, prev = hooks[id];
   hooks[id] = () => { if (prev) prev(); show(); };
   if (visible()) show();
+})();
+</script>
+
+<script>
+(() => {
+  const hooks = (window.tutorialHooks = window.tutorialHooks || {});
+  ["components", "spacetime", "quadrotor", "datacenters", "plastic", "plastic-solve"].forEach(id => {
+    const prev = hooks[id];
+    hooks[id] = () => { if (prev) prev(); if (window.typesetChapter) window.typesetChapter(id); };
+    const el = document.getElementById(id);
+    if (el && !el.hidden && window.typesetChapter) window.typesetChapter(id);
+  });
 })();
 </script>
 
