@@ -384,6 +384,8 @@ dl.gloss dd { margin: 0; color: var(--muted); }
 .thm .lbl { font-family: var(--font-display); }
 .thm p { margin: 0; }
 
+#cy-svg { width: 100%; max-width: 640px; height: auto; display: block; margin: 0 auto; }
+
 .ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .ask .hint { font-size: 0.85rem; }
 .class-stats { font-size: 0.85rem; color: var(--muted); }
@@ -1046,7 +1048,7 @@ agg, refmap = aggregate_to_depth(g, 1)   # P1, P2 become nodes of A</code></pre>
 </section>
 <section class="chapter" id="aggtheory" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 8 · Theory</div><h2 class="ch-title">Graph aggregation and bounds</h2></div>
-<div class="ch-links"><span class="cl-k">Builds on</span> <a href="#hiergraphs">3 · Hierarchical graphs</a> <a href="#network">6 · A network: supply chain</a><span class="cl-k">Used in</span> <a href="#bounds">11 · Bounds by coarsening</a> <a href="#plastic">20 · National plastics: resolutions</a> <a href="#plastic-solve">21 · National plastics: county solutions</a></div>
+<div class="ch-links"><span class="cl-k">Builds on</span> <a href="#hiergraphs">3 · Hierarchical graphs</a> <a href="#network">6 · A network: supply chain</a><span class="cl-k">Used in</span> <a href="#hierarchy">10 · Hierarchical decomposition</a> <a href="#bounds">11 · Bounds by coarsening</a> <a href="#plastic">20 · National plastics: resolutions</a> <a href="#plastic-solve">21 · National plastics: county solutions</a></div>
 <div class="prose">
   <p>The coarsening chapter built bounds by merging nodes, and the national case study used them at eight resolutions. Here is why they hold for <b>any</b> linear program, what the coarse problem computes, and where the gap comes from. Take the LP</p>
   <div class="st-eq">\[ z^\star=\max_x\ \{\, c^\top x \;:\; Ax\le b,\ x\ge 0 \,\} \;=\; \min_y\ \{\, b^\top y \;:\; A^\top y\ge c,\ y\ge 0 \,\}. \]</div>
@@ -1090,6 +1092,23 @@ agg, refmap = aggregate_to_depth(g, 1)   # P1, P2 become nodes of A</code></pre>
   <p class="caption" id="ag-read" aria-live="polite"></p>
 </div>
 <p class="prose muted">The same checks on the national plastics model are in its applications chapter.</p>
+
+<div class="step-head"><h3>Aggregation can remove cycles</h3></div>
+<div class="prose">
+  <p>Merging nodes is also a way to change a graph's <b>shape</b>. Find the blocks of the graph (its biconnected components: pieces that stay connected if any one node is removed); every cycle lies inside one block. Merge each block that contains a cycle into a single node. The result, the <b>block tree</b>, has no cycles at all. Unlike coarsening, this aggregation is exact: Plasmo's <code>aggregate</code> moves the block's variables and constraints into one optinode, so the problem is unchanged; only its graph is simpler.</p>
+  <p><b>This is how graph-based Benders runs over a graph with cycles.</b> Benders passes decisions from parents to children and cuts from children back to parents, which needs a tree. Aggregate each block that contains a cycle into one subproblem, then run Benders over the block tree, from a chosen root to the leaves, as in <a href="#hierarchy">Hierarchical decomposition</a>. Backward recursion and nested decomposition use the same tree, and on a tree a perturbation can reach a node along only one path. The price is larger nodes: each merged block is now one subproblem.</p>
+</div>
+<div class="panel" id="cy-panel">
+  <div class="toolbar"><button type="button" class="btn" id="cy-play">Pause</button>
+    <div class="ctl"><span class="ctl-label">View</span><div class="seg" role="group" aria-label="View" id="cy-view">
+      <button type="button" data-v="0" aria-pressed="true">graph with cycles</button><button type="button" data-v="1" aria-pressed="false">blocks found</button><button type="button" data-v="2" aria-pressed="false">blocks merged: a tree</button></div></div></div>
+  <svg id="cy-svg" viewBox="0 0 640 300" role="img" aria-label="A graph with cycles, its blocks, and the tree left after merging each block"></svg>
+  <p class="caption" id="cy-read" aria-live="polite"></p>
+</div>
+<div class="sub"><span class="sub-title">In Plasmo.jl</span><pre class="hg-code"><code># blocks with cycles become subgraphs, then single nodes: the graph of blocks is a tree
+blocks = [nodes_of_block_1, nodes_of_block_2, nodes_of_block_3]   # e.g. from a biconnected-components pass
+apply_partition!(g, Partition(g, blocks))       # each block becomes a subgraph
+tree, refmap = aggregate_to_depth(g, 0)         # each subgraph becomes one optinode, exactly</code></pre></div>
 <div class="keyidea"><b class="lbl">Key idea</b><p>Aggregating a graph restricts its prices: one per region instead of one per node. So the coarse problem always bounds the fine one, refining a partition can only tighten the bound, and the gap is exactly the value of what regional prices cannot see, mostly flows inside regions.</p></div>
 
 <div class="bridge"><b class="lbl">Next: Part IV · Algorithms</b><p>Each guarantee becomes a method: decay makes overlapping Schwarz converge, aggregation turns coarse graphs into bounds, and hierarchy gives graph-based Benders. <a href="#decompose">Start with 9 · Partition and decompose →</a></p></div>
@@ -1179,7 +1198,7 @@ agg, ref_map = aggregate_to_depth(gas_network, 0)</pre>
     </div><div class="keyidea"><b class="lbl">Key idea</b><p>Decomposition is graph partitioning. A good split follows the structure, cuts few links and leaves a small coordination graph. Only the grouping changes.</p></div><div class="readmore"><span class="sub-title">Read more</span><ul class="refs"><li><span class="ref-a">Shin, Zavala &amp; Anitescu (2020).</span> <span class="ref-t">Decentralized schemes with overlap for solving graph-structured optimization problems.</span> <i>IEEE Transactions on Control of Network Systems</i>. <span class="ref-l"><a href="https://doi.org/10.1109/tcns.2020.2967805" target="_blank" rel="noopener">doi</a> · <a href="https://arxiv.org/abs/1810.00491" target="_blank" rel="noopener">arXiv</a></span></li><li><span class="ref-a">Na, Shin, Anitescu &amp; Zavala (2022).</span> <span class="ref-t">On the convergence of overlapping Schwarz decomposition for nonlinear optimal control.</span> <i>IEEE Transactions on Automatic Control</i>. <span class="ref-l"><a href="https://doi.org/10.1109/tac.2022.3194087" target="_blank" rel="noopener">doi</a> · <a href="https://arxiv.org/abs/2005.06674" target="_blank" rel="noopener">arXiv</a></span></li><li><span class="ref-a">Cole, Pecci, Guerra, Gangammanavar, Jenkins &amp; Zavala (2026).</span> <span class="ref-t">Graph-based modeling and decomposition of hierarchical optimization problems.</span> <i>Mathematical Programming Computation</i>. <span class="ref-l"><a href="https://doi.org/10.1007/s12532-026-00315-4" target="_blank" rel="noopener">doi</a> · <a href="https://arxiv.org/abs/2501.02098" target="_blank" rel="noopener">arXiv</a></span></li><li><span class="ref-a">Brahmbhatt, Cole, Zavala &amp; Avraamidou (2025).</span> <span class="ref-t">Benders decomposition using graph modeling and multi-parametric programming.</span> <i>Industrial &amp; Engineering Chemistry Research</i>. <span class="ref-l"><a href="https://doi.org/10.1021/acs.iecr.5c03189" target="_blank" rel="noopener">doi</a> · <a href="https://arxiv.org/abs/2508.01100" target="_blank" rel="noopener">arXiv</a></span></li><li><span class="ref-a">Engelmann, Shin, Pacaud &amp; Zavala (2025).</span> <span class="ref-t">Scalable primal decomposition schemes for large-scale infrastructure networks.</span> <i>IEEE Transactions on Control of Network Systems</i>. <span class="ref-l"><a href="https://doi.org/10.1109/tcns.2025.3526709" target="_blank" rel="noopener">doi</a> · <a href="https://arxiv.org/abs/2212.11571" target="_blank" rel="noopener">arXiv</a></span></li></ul></div><div class="quiz"><span class="sub-title">Check your understanding</span><div class="q"><p class="qt">For this gas network, which split cuts the fewest linking constraints?</p><div class="opts"><button type="button" data-ok="1">Along the network</button><button type="button" data-ok="0">Across time</button><button type="button" data-ok="0">Random assignment</button></div><p class="fb" aria-live="polite" data-fb="The network is a chain, so neighboring pieces meet at a single cross-section."></p></div><div class="q"><p class="qt">What does a large number of cut constraints mean for a decomposition algorithm?</p><div class="opts"><button type="button" data-ok="0">Faster subproblem solves</button><button type="button" data-ok="1">More information to coordinate between subproblems</button><button type="button" data-ok="0">A tighter bound</button></div><p class="fb" aria-live="polite" data-fb="Every cut constraint is coupling the algorithm must reconcile across subproblems."></p></div></div><nav class="pager" aria-label="Chapter navigation"></nav></section>
 <section class="chapter" id="hierarchy" hidden>
 <div class="step-head"><div class="ch-eyebrow">Chapter 10 · Algorithms</div><h2 class="ch-title">Hierarchical decomposition</h2><p class="ch-sub">Graph Benders decomposition (gBD)</p></div>
-<div class="ch-links"><span class="cl-k">Builds on</span> <a href="#hiergraphs">3 · Hierarchical graphs</a> <a href="#decompose">9 · Partition and decompose</a><span class="cl-k">Used in</span> <a href="#campus">19 · Campus decarbonization</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/10-hierarchy.ipynb" target="_blank" rel="noopener">10-hierarchy.ipynb</a></div>
+<div class="ch-links"><span class="cl-k">Builds on</span> <a href="#hiergraphs">3 · Hierarchical graphs</a> <a href="#decompose">9 · Partition and decompose</a> <a href="#aggtheory">8 · Graph aggregation and bounds</a><span class="cl-k">Used in</span> <a href="#campus">19 · Campus decarbonization</a><span class="cl-k">Notebook</span> <a class="cl-nb" href="https://github.com/vzavala/ZavaLab/blob/main/tutorials/plasmo-optigraph/notebooks/10-hierarchy.ipynb" target="_blank" rel="noopener">10-hierarchy.ipynb</a></div>
 <div class="prose">
   <p>Many decisions come in layers. A planner sizes a storage tank once; an operator then decides hourly what to buy, store and sell within that tank. Capacity expansion, electricity markets and production planning share this shape: a few slow decisions above many fast ones.</p>
   <p>In an OptiGraph each layer is a subgraph, and constraints between layers are edges between subgraphs. The example is the storage sizing problem from Cole et al. (2026), also the Plasmo.jl storage sizing tutorial: a process turns raw material X into product Y, which is sold now or stored for higher prices.</p>
@@ -5257,6 +5276,74 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   hooks.aggtheory = () => { if (prev) prev(); draw(); __start(); };
   const boot = () => { if (!document.getElementById("aggtheory").hidden) { draw(); __start(); } };
   if (window.solver) boot(); else window.addEventListener("load", boot);
+})();
+</script>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  if (!$("cy-svg")) return;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // a graph with three cycle-containing blocks joined by bridges, plus a few pendant nodes
+  const P = [[60,80],[130,40],[160,110],[90,160],[230,150],[300,90],[360,40],[420,95],[370,160],[300,190],[480,190],[540,130],[600,190],[540,250],[480,260],[230,250],[600,60]];
+  const E = [[0,1],[1,2],[2,3],[3,0],[0,2],[2,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,5],[5,8],[8,10],[10,11],[11,12],[12,13],[13,14],[14,10],[11,13],[4,15],[11,16]];
+  const N = P.length;
+  // biconnected components (Hopcroft-Tarjan, edge stack)
+  const adj = Array.from({ length: N }, () => []); E.forEach(([a, b], e) => { adj[a].push([b, e]); adj[b].push([a, e]); });
+  const disc = new Array(N).fill(-1), low = new Array(N).fill(0), stack = [], blocks = []; let time = 0;
+  function dfs(u, pe) { disc[u] = low[u] = time++;
+    for (const [v, e] of adj[u]) { if (e === pe) continue;
+      if (disc[v] < 0) { stack.push(e); dfs(v, e); low[u] = Math.min(low[u], low[v]);
+        if (low[v] >= disc[u]) { const blk = []; let x; do { x = stack.pop(); blk.push(x); } while (x !== e); blocks.push(blk); } }
+      else if (disc[v] < disc[u]) { stack.push(e); low[u] = Math.min(low[u], disc[v]); } } }
+  for (let u = 0; u < N; u++) if (disc[u] < 0) dfs(u, -1);
+  const cyc = blocks.filter(b => b.length > 1).map(b => [...new Set(b.flatMap(e => E[e]))]);   // blocks with a cycle
+  const blockOf = new Array(N).fill(-1); cyc.forEach((ns, k) => ns.forEach(v => { if (blockOf[v] < 0) blockOf[v] = k; }));
+  const center = cyc.map(ns => [ns.reduce((s, v) => s + P[v][0], 0) / ns.length, ns.reduce((s, v) => s + P[v][1], 0) / ns.length]);
+  const cyclomatic = (nv, ne) => ne - nv + 1;   // connected graph
+  let V = 0, t = 1, timer = null, hold = 0;
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lerp = (a, b, s) => a + (b - a) * s;
+  function draw() {
+    const pal = [css("--n1"), css("--n2"), css("--n3"), css("--n4")], ink = css("--ink"), muted = css("--muted"), surf = css("--surface"), rule = css("--rule"), cut = css("--cut");
+    const s = V === 2 ? t : 0;   // merge progress
+    const pos = P.map(([x, y], v) => blockOf[v] >= 0 && V === 2 ? [lerp(x, center[blockOf[v]][0], s), lerp(y, center[blockOf[v]][1], s)] : [x, y]);
+    let h = "";
+    if (V >= 1) cyc.forEach((ns, k) => { if (V === 2 && s > 0.98) return;
+      const xs = ns.map(v => pos[v][0]), ys = ns.map(v => pos[v][1]);
+      h += `<rect x="${Math.min(...xs) - 22}" y="${Math.min(...ys) - 22}" width="${Math.max(...xs) - Math.min(...xs) + 44}" height="${Math.max(...ys) - Math.min(...ys) + 44}" rx="16" fill="${pal[k % 4]}" opacity="${0.12 * (1 - s)}" stroke="${pal[k % 4]}" stroke-opacity="${0.7 * (1 - s)}"/>`; });
+    E.forEach(([a, b]) => {
+      const inside = blockOf[a] >= 0 && blockOf[a] === blockOf[b];
+      if (V === 2 && inside && s > 0.98) return;
+      const col = V >= 1 && inside ? pal[blockOf[a] % 4] : (V >= 1 ? ink : muted);
+      h += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="${col}" stroke-width="${V >= 1 && !inside ? 2.6 : 2}" opacity="${V === 2 && inside ? 1 - s : 1}"/>`; });
+    if (V === 2 && s > 0.98) cyc.forEach((ns, k) => {
+      const [x, y] = center[k];
+      h += `<circle cx="${x}" cy="${y}" r="${16 + 2 * ns.length}" fill="${surf}" stroke="${pal[k % 4]}" stroke-width="3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${ink}">${ns.length} nodes</text>`; });
+    P.forEach((_, v) => { if (V === 2 && s > 0.98 && blockOf[v] >= 0) return;
+      const k = blockOf[v]; h += `<circle cx="${pos[v][0]}" cy="${pos[v][1]}" r="8" fill="${surf}" stroke="${V >= 1 && k >= 0 ? pal[k % 4] : ink}" stroke-width="2.2"/>`; });
+    $("cy-svg").innerHTML = h;
+    const nv = V === 2 && s > 0.98 ? N - cyc.reduce((a, ns) => a + ns.length, 0) + cyc.length : N;
+    const ne = V === 2 && s > 0.98 ? E.filter(([a, b]) => !(blockOf[a] >= 0 && blockOf[a] === blockOf[b])).length : E.length;
+    $("cy-read").textContent = V === 0
+      ? `${N} nodes and ${E.length} edges: ${cyclomatic(N, E.length)} independent cycles (edges − nodes + 1).`
+      : V === 1 ? `${cyc.length} blocks contain cycles (shaded); the thick edges between them are bridges, which lie on no cycle.`
+      : `Each block is one node now: ${nv} nodes and ${ne} edges, so edges − nodes + 1 = ${cyclomatic(nv, ne)}. No cycles are left: the graph is a tree.`;
+    $("cy-view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === V)));
+  }
+  const visible = () => { const sec = $("cy-svg").closest("section"); return sec && !sec.hidden; };
+  function stop() { clearInterval(timer); timer = null; $("cy-play").textContent = "Play"; }
+  function start() { if (timer || calm) return; $("cy-play").textContent = "Pause";
+    timer = setInterval(() => { if (!visible()) { stop(); return; }
+      if (V === 2 && t < 1) { t = Math.min(1, t + 0.06); draw(); return; }
+      if (++hold < 22) return; hold = 0; V = (V + 1) % 3; t = V === 2 ? 0 : 1; draw(); }, 60); }
+  $("cy-play").addEventListener("click", () => { if (timer) stop(); else start(); });
+  $("cy-view").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; stop(); V = +b.dataset.v; t = 1; draw(); });
+  const hooks = (window.tutorialHooks = window.tutorialHooks || {});
+  const id = $("cy-svg").closest("section").id, prev = hooks[id];
+  hooks[id] = () => { if (prev) prev(); draw(); start(); };
+  if (visible()) { draw(); start(); }
 })();
 </script>
 
