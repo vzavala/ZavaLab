@@ -573,10 +573,6 @@ input[type=range] { accent-color: var(--accent); }
     <ol><li><span class="n">15</span><a href="#components">Natural gas: components</a></li><li><span class="n">16</span><a href="#spacetime">Natural gas: space-time</a></li><li><span class="n">17</span><a href="#quadrotor">Quadrotor: Schwarz in time</a></li><li><span class="n">18</span><a href="#datacenters">Data centers and virtual links</a></li><li><span class="n">19</span><a href="#campus">Campus decarbonization</a></li><li><span class="n">20</span><a href="#plastic">National plastics: resolutions</a></li><li><span class="n">21</span><a href="#plastic-solve">National plastics: county solutions</a></li></ol></div>
 </div>
 
-<div class="intro-strip" id="progress-box">
-  <p><b>Progress:</b> <span id="pr-ch">0</span> of <span id="pr-ch-n">0</span> chapters opened · <span id="pr-q">0</span> of <span id="pr-q-n">0</span> quiz questions right <button type="button" class="btn" id="pr-reset">Reset</button></p>
-  <p><b>How to use it:</b> figures are interactive (hover, tap, switch views); each chapter ends with a key idea and a quiz. Code is Julia; some JuMP helps. Models come from the Plasmo.jl examples, Cole et al. (hierarchy) and Ma &amp; Zavala (coarsening).</p>
-</div>
 <nav class="pager" aria-label="Chapter navigation"></nav></section>
 <section class="chapter warm" id="nodes" hidden>
     <div class="step-head"><div class="ch-eyebrow">Chapter 1 · Abstraction</div>
@@ -4921,14 +4917,14 @@ C=\max\Big\{\frac{1}{\lambda_{\min}},\ \frac{(1+\sqrt\kappa)^2}{2\lambda_{\max}}
     let seen = {};
     try { seen = JSON.parse(localStorage.getItem("plasmo-tutorial-seen") || "{}"); } catch (e) {}
     const chapters = [...document.querySelectorAll("section.chapter")].map(c => c.id).filter(id => id !== "intro");
-    document.getElementById("pr-ch").textContent = chapters.filter(id => seen[id]).length;
-    document.getElementById("pr-ch-n").textContent = chapters.length;
-    document.getElementById("pr-q").textContent = Object.values(rec).filter(v => v === 1).length;
-    document.getElementById("pr-q-n").textContent = qs.length;
+    (document.getElementById("pr-ch") || {}).textContent = chapters.filter(id => seen[id]).length;
+    (document.getElementById("pr-ch-n") || {}).textContent = chapters.length;
+    (document.getElementById("pr-q") || {}).textContent = Object.values(rec).filter(v => v === 1).length;
+    (document.getElementById("pr-q-n") || {}).textContent = qs.length;
     const sc = document.querySelector(".toc .score");
     if (sc) sc.textContent = `${Object.values(rec).filter(v => v === 1).length} / ${qs.length} quiz questions right`;
   }
-  document.getElementById("pr-reset").addEventListener("click", () => {
+  (document.getElementById("pr-reset") || document.createElement("button")).addEventListener("click", () => {
     rec = {}; save();
     try { localStorage.removeItem("plasmo-tutorial-seen"); } catch (e) {}
     document.querySelectorAll(".toc a.seen").forEach(a => a.classList.remove("seen"));
@@ -6317,7 +6313,7 @@ window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\
   });
   const intro = document.getElementById("progress-box");
   const classLine = document.createElement("p"); classLine.className = "class-stats"; classLine.hidden = true;
-  if (intro) intro.appendChild(classLine);
+  // the class-wide line is not shown on the opening page (kept off the page on purpose)
 
   if (!window.claude || typeof window.claude.use !== "function") return;
 
