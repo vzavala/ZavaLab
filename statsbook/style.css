@@ -233,3 +233,6 @@ body { padding: 8px; }
 .collab-head { margin: 0.2rem 0 0.4rem; }
 .site-header { border-bottom: 0; }
 .site-header .wrap { padding-top: 0; padding-bottom: 0.4rem; }
+
+/* Phones: the chapter diagram is width-bound; let its box shrink to the drawing */
+@media (max-width: 700px) { #flow svg { height: auto; } }

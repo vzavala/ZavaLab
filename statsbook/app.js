@@ -345,6 +345,8 @@
   const CH_COLORS = ["#1e88f0", "#8e44ad", "#00897b", "#c5050c", "#ef6c00", "#2e7d32", "#d81b60"];
   const chColor = (n) => CH_COLORS[(n - 1) % CH_COLORS.length];
   const introCount = (n) => D.nodes.filter((t) => t.family !== "app" && t.intro === n).length;
+  // Arc height per unit of span: low arcs keep the drawing wide, so thin arcs stay visible at full-page size
+  const ARC_H = 0.24;
   function renderFlow() {
     const W = 1000, H = 330, base = 250, x = (n) => 80 + (n - 1) * ((W - 160) / (NCH - 1));
     const maxF = Math.max(...flow.flat(), 1);
@@ -352,14 +354,14 @@
     let defs = "", arcs = "";
     for (let a = 1; a <= NCH; a++) for (let b = a + 1; b <= NCH; b++) {
       const v = flow[a][b]; if (!v) continue;
-      const x1 = x(a), x2 = x(b), h = (x2 - x1) * 0.34;
+      const x1 = x(a), x2 = x(b), h = (x2 - x1) * ARC_H;
       const on = !state.chapter || state.chapter === a || state.chapter === b;
       const ex = flowEdges[a][b].sort((p, q) => q.w - p.w).slice(0, 3).map((e) => `${byId.get(e.source).label} → ${byId.get(e.target).label}`).join("; ");
       // Each arc fades from the color of the chapter it starts in to the color of the chapter it feeds
       defs += `<linearGradient id="g${a}${b}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0">
         <stop offset="0" stop-color="${chColor(a)}"/><stop offset="1" stop-color="${chColor(b)}"/></linearGradient>`;
       arcs += `<path class="arc" data-a="${a}" data-b="${b}" d="M${x1},${base} C${x1},${base - h} ${x2},${base - h} ${x2},${base}" fill="none" stroke="url(#g${a}${b})" stroke-linecap="round"
-        stroke-width="${(1.5 + 14 * v / maxF).toFixed(1)}" stroke-opacity="${on ? 0.7 : 0.08}" data-tip="<strong>Ch. ${a} → Ch. ${b}</strong>: ${v} link${v > 1 ? "s" : ""}<br>e.g. ${esc(ex)}"/>`;
+        stroke-width="${(2.5 + 10 * Math.sqrt(v / maxF)).toFixed(1)}" stroke-opacity="${on ? 0.7 : 0.08}" data-tip="<strong>Ch. ${a} → Ch. ${b}</strong>: ${v} link${v > 1 ? "s" : ""}<br>e.g. ${esc(ex)}"/>`;
     }
     const nodes = D.chapters.map((c) => {
       const r = 12 + 18 * Math.sqrt(introCount(c.n) / maxI), sel = state.chapter === c.n, col = chColor(c.n);
@@ -372,7 +374,7 @@
         <title>${introCount(c.n)} topics introduced</title></g>`;
     }).join("");
     // Crop the drawing to the tallest arc and the chapter titles
-    const top = base - 0.75 * (x(NCH) - x(1)) * 0.34 - 12;
+    const top = base - 0.75 * (x(NCH) - x(1)) * ARC_H - 12;
     $("flow").innerHTML = `<svg viewBox="0 ${top.toFixed(0)} ${W} ${(base + 90 - top).toFixed(0)}" style="width:100%;display:block"><defs>${defs}</defs>${arcs}${nodes}</svg>`;
     renderChapterCards();
   }
